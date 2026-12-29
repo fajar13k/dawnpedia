@@ -1,0 +1,517 @@
+/* ------------------------------------------------------------------
+   Dawnpedia — global tokens, reset & shared primitives
+   ------------------------------------------------------------------ */
+
+:root {
+  --paper: #f4efe6;
+  --paper-rgb: 244 239 230;
+  --paper-raised: #fbf8f2;
+  --ink: #1c1917;
+  --ink-soft: #4b443d;
+  /* ≥5.3:1 on both --paper and --paper-raised */
+  --muted: #6a6056;
+  --line: #e0d6c7;
+  --accent: #b4532a;
+  --accent-ink: #8a3d1f;
+
+  --night: #14110f;
+  --night-soft: #1f1b18;
+
+  --skeleton-base: #e7ded0;
+  --skeleton-shine: rgb(255 255 255 / 0.55);
+
+  /* Gallery cover hero + transparent nav over it (light mode) */
+  --hero-bg: var(--paper);
+  --nav-cover-color: #f4efe6;
+  --nav-cover-hover-color: #fff;
+  --nav-cover-shadow: 0 1px var(--space-16) rgb(0 0 0 / 0.55);
+  --nav-cover-hover-bg: rgb(244 239 230 / 0.16);
+
+  color-scheme: light;
+
+
+  /* Spacing scale — 4px grid (2px steps under 16px), expressed in rem */
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-10: 0.625rem;
+  --space-12: 0.75rem;
+  --space-14: 0.875rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-36: 2.25rem;
+  --space-40: 2.5rem;
+  --space-44: 2.75rem;
+  --space-48: 3rem;
+  --space-52: 3.25rem;
+  --space-56: 3.5rem;
+  --space-60: 3.75rem;
+  --space-72: 4.5rem;
+  --space-76: 4.75rem;
+  --space-80: 5rem;
+  --space-84: 5.25rem;
+  --space-88: 5.5rem;
+  --space-96: 6rem;
+  --space-100: 6.25rem;
+  --space-104: 6.5rem;
+  --space-112: 7rem;
+  --space-116: 7.25rem;
+  --space-120: 7.5rem;
+  --space-128: 8rem;
+  --space-136: 8.5rem;
+  --space-200: 12.5rem;
+  --space-272: 17rem;
+  --space-320: 20rem;
+  --space-352: 22rem;
+  --space-384: 24rem;
+  --space-416: 26rem;
+  --space-480: 30rem;
+  --space-528: 33rem;
+  --space-560: 35rem;
+  --space-640: 40rem;
+  --space-672: 42rem;
+  --space-704: 44rem;
+  --space-896: 56rem;
+  --space-1000: 62.5rem;
+  --space-1088: 68rem;
+  --space-1120: 70rem;
+
+  /* Type scale — same steps, expressed in rem */
+  --text-10: 0.625rem;
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
+  --text-28: 1.75rem;
+  --text-56: 3.5rem;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --radius-sm: var(--space-6);
+  --radius-md: var(--space-12);
+  --radius-lg: var(--space-20);
+
+  --container: var(--space-1120);
+  --gutter: clamp(var(--space-20), 4vw, var(--space-40));
+  /* Shared top/right insets for the fixed theme toggle and page headers:
+     right edge aligns with the content container, top matches nav padding. */
+  --edge-inset: max(calc((100vw - var(--container)) / 2), var(--gutter));
+  --top-inset: clamp(var(--space-12), 1.6vh, var(--space-16));
+
+  /* Detail page vertical rhythm: one shared gap for cover → frames → story →
+     colophon, and the symmetric colophon padding top/bottom. */
+  --section-gap: clamp(var(--space-72), 7vw, var(--space-96));
+
+  /* Homepage backdrop — neo-Swiss diagonal split + warm tonal washes.
+     Sits behind the transparent WebGL/static cards, never over the photos. */
+  --home-bg:
+    linear-gradient(118deg, transparent 0 58%, rgb(180 83 42 / 0.09) 58% 58.3%, transparent 58.3% 100%),
+    linear-gradient(118deg, transparent 0 58.3%, rgb(233 176 138 / 0.22) 58.3% 100%),
+    radial-gradient(70% 62% at 96% 2%, rgb(233 176 138 / 0.55) 0%, rgb(233 176 138 / 0) 66%),
+    radial-gradient(64% 58% at 2% 100%, rgb(180 83 42 / 0.18) 0%, rgb(180 83 42 / 0) 64%),
+    linear-gradient(132deg, #f9f3ea 0%, #f2e6d6 52%, #eedcc9 100%);
+
+  /* Soft grounding shadow under each homepage card (light: quiet, dark: deeper) */
+  --card-shadow-alpha: 0.15;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark theme — warm ink paper, paper-toned text (WCAG AA checked) */
+:root[data-theme='dark'] {
+  --paper: #151210;
+  --paper-rgb: 21 18 16;
+  --paper-raised: #201b18;
+  --ink: #f4efe6;
+  --ink-soft: #d6cbbd;
+  --muted: #a89b8c;
+  --line: #342d27;
+  --accent: #e58a4b;
+  --accent-ink: #f0a56e;
+
+  --night: #0d0b0a;
+  --night-soft: #181412;
+
+  --skeleton-base: #241f1b;
+  --skeleton-shine: rgb(255 255 255 / 0.08);
+
+  /* Gallery cover hero + transparent nav over it (dark mode) */
+  --hero-bg: var(--night);
+  --nav-cover-color: #f4efe6;
+  --nav-cover-hover-color: #fff;
+  --nav-cover-shadow: 0 1px var(--space-14) rgb(0 0 0 / 0.5);
+  --nav-cover-hover-bg: rgb(244 239 230 / 0.16);
+
+  /* Homepage backdrop — dark ink with ember washes and the same Swiss diagonal. */
+  --home-bg:
+    linear-gradient(118deg, transparent 0 58%, rgb(229 138 75 / 0.16) 58% 58.3%, transparent 58.3% 100%),
+    linear-gradient(118deg, transparent 0 58.3%, rgb(229 138 75 / 0.07) 58.3% 100%),
+    radial-gradient(70% 62% at 96% 2%, rgb(229 138 75 / 0.34) 0%, rgb(229 138 75 / 0) 66%),
+    radial-gradient(64% 58% at 2% 100%, rgb(120 62 30 / 0.42) 0%, rgb(120 62 30 / 0) 64%),
+    linear-gradient(132deg, #1b1512 0%, #15110f 52%, #1f1611 100%);
+
+  --card-shadow-alpha: 0.5;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-16);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Dark canvas used by the homepage moving showcase (prevents light overscroll edges) */
+.page--dark {
+  background: #0e0c0b;
+  color: #f4efe6;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* <main> receives programmatic focus from the skip link only */
+main:focus {
+  outline: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--space-4);
+  border-radius: var(--space-4);
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+.container {
+  width: min(var(--container), 100% - (var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--text-12);
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------
+   Image skeletons — containers marked `data-skeleton-media` show a
+   shimmering placeholder (light paper tone, or dark when
+   `data-skeleton-dark`) and hide their image until it has loaded.
+   ------------------------------------------------------------------ */
+[data-skeleton-media] {
+  position: relative;
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(100deg, transparent 15%, var(--skeleton-shine) 42%, transparent 68%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0;
+}
+
+[data-skeleton-media][data-skeleton-dark] {
+  --skeleton-base: #231e1a;
+  --skeleton-shine: rgb(255 255 255 / 0.08);
+}
+
+[data-skeleton-media].is-loading {
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+}
+
+[data-skeleton-media].is-loaded,
+[data-skeleton-media].is-error {
+  background-image: none;
+}
+
+[data-skeleton-media] > img {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+[data-skeleton-media].is-loading > img,
+[data-skeleton-media].is-error > img {
+  opacity: 0;
+}
+
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* ClientRouter view transitions: our own shader/cover animations handle the
+   motion, so skip the default root crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.home-reel-host {
+  min-height: 100dvh;
+}
+
+.page--gallery .home-reel-host {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Theme toggle + page zoom transition primitives
+   ------------------------------------------------------------------ */
+.theme-toggle {
+  position: fixed;
+  top: var(--top-inset);
+  right: var(--edge-inset);
+  z-index: 60;
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-44);
+  height: var(--space-44);
+  padding: 0;
+  border: 1px solid rgb(244 239 230 / 0.32);
+  border-radius: 50%;
+  background: rgb(20 17 15 / 0.62);
+  color: #f4efe6;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+
+.theme-toggle:hover {
+  background: #b4532a;
+  border-color: #e58a4b;
+  transform: scale(1.05);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #f4efe6;
+  outline-offset: var(--space-4);
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: var(--space-20);
+  height: var(--space-20);
+}
+
+/* Higher specificity than `.theme-toggle svg` so only one icon ever shows. */
+.theme-toggle .theme-toggle__sun {
+  display: block;
+}
+
+.theme-toggle .theme-toggle__moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-toggle .theme-toggle__sun {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-toggle .theme-toggle__moon {
+  display: block;
+}
+
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Minimal theme-toggle motion: soft crossfade + icon rotate/pop */
+html.theme-transition::view-transition-old(root) {
+  animation: theme-fade-out 0.28s ease both;
+  mix-blend-mode: normal;
+}
+
+html.theme-transition::view-transition-new(root) {
+  animation: theme-fade-in 0.28s ease both;
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.theme-toggle.is-toggling {
+  animation: theme-btn-pop 0.36s var(--ease-out);
+}
+
+.theme-toggle.is-toggling svg {
+  animation: theme-icon-in 0.36s var(--ease-out) both;
+}
+
+@keyframes theme-btn-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes theme-icon-in {
+  0% {
+    transform: rotate(-95deg) scale(0.45);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Card → fullscreen cover zoom (homepage → gallery) and its reverse */
+.page-transition {
+  position: fixed;
+  z-index: 300;
+  overflow: hidden;
+  background: #14110f;
+  pointer-events: all;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+  will-change: left, top, width, height;
+}
+
+.page-transition img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Scroll-reveal for gallery-page sections: fade + gentle rise as each block
+   enters the viewport (JS only and motion-safe; images are never filtered). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--space-32));
+    transition:
+      opacity 0.8s var(--ease-out),
+      transform 0.9s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  html.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-skeleton-media].is-loading,
+  .skeleton-static,
+  .theme-toggle.is-toggling,
+  .theme-toggle.is-toggling svg {
+    animation: none !important;
+  }
+
+  html.theme-transition::view-transition-old(root),
+  html.theme-transition::view-transition-new(root) {
+    animation: none !important;
+  }
+}

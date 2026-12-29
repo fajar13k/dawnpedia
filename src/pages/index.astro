@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfiniteReel from '../components/InfiniteReel.astro';
+
+const galleries = (await getCollection('galleries')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const dateFormatter = new Intl.DateTimeFormat('en', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const reelGalleries = galleries.map((gallery) => {
+  const { title, date, location, coverImage, photos } = gallery.data;
+  const tag = [location, dateFormatter.format(date), `${photos.length} frames`].filter(Boolean).join(' · ');
+  return {
+    id: gallery.id,
+    title,
+    tag,
+    coverImage,
+  };
+});
+---
+
+<BaseLayout
+  title="Dawnpedia"
+  description="A photography portfolio of early mornings, long walks and the field notes written between frames."
+>
+  <h1 class="visually-hidden">Dawnpedia — photography portfolios</h1>
+
+  {
+    reelGalleries.length > 0 ? (
+      <div class="home-reel-host" transition:persist="home-reel">
+        <InfiniteReel galleries={reelGalleries} />
+      </div>
+    ) : (
+      <section class="empty" aria-label="Empty portfolio">
+        <div class="empty__box">
+          <h2>No galleries yet</h2>
+          <p>
+            Add a Markdown file to <code>src/content/galleries/</code> with a title, date, cover image and photos to
+            start the reel.
+          </p>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .empty {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--space-32);
+  }
+
+  .empty__box {
+    max-width: 46ch;
+    padding: var(--space-32);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    text-align: center;
+  }
+
+  .empty__box h2 {
+    font-size: var(--text-24);
+    margin-bottom: var(--space-8);
+  }
+
+  .empty__box code {
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--space-4);
+    background: var(--line);
+  }
+</style>

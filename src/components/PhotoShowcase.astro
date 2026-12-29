@@ -1,0 +1,444 @@
+---
+import PhotoLightbox from './PhotoLightbox.astro';
+
+interface Photo {
+  url: string;
+  alt?: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+interface Props {
+  photos: Photo[];
+  label?: string;
+}
+
+const { photos, label = 'Gallery photographs' } = Astro.props;
+const photosJson = JSON.stringify(photos).replace(/</g, '\\u003c');
+const trackId = `showcase-track-${Math.random().toString(36).slice(2, 8)}`;
+const total = photos.length;
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+
+<section class="showcase" data-showcase aria-label={label} aria-roledescription="carousel">
+  <div class="container">
+    <div class="showcase__head" data-reveal>
+      <h2 class="showcase__title">The frames</h2>
+      <p class="showcase__hint">
+        Swipe or use <kbd>←</kbd> <kbd>→</kbd>
+      </p>
+    </div>
+  </div>
+
+  <div class="carousel" data-carousel>
+    <ol class="showcase__track" id={trackId} data-showcase-list data-reveal style="--reveal-delay: 90ms">
+      {
+        photos.map((photo, index) => {
+          const title = photo.caption ?? photo.alt ?? `Photo ${index + 1}`;
+          /* When intrinsic dimensions are supplied the slide gets its exact box
+             (natural ratio, capped by 66vh height and 86vw width) before the image
+             loads — no layout jump as lazy slides come into view. */
+          const hasDims =
+            typeof photo.width === 'number' && typeof photo.height === 'number' && photo.width > 0 && photo.height > 0;
+          return (
+            <li
+              class:list={['shot', { 'shot--ratio': hasDims }]}
+              style={hasDims ? `--w:${photo.width};--h:${photo.height}` : undefined}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${total}`}
+            >
+              <figure class="shot__figure">
+                <button
+                  type="button"
+                  class="shot__button"
+                  data-index={index}
+                  data-skeleton-media
+                  aria-label={`Open photo: ${title}`}
+                >
+                  <img
+                    src={photo.url}
+                    alt={photo.alt ?? ''}
+                    width={photo.width}
+                    height={photo.height}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                  />
+                  <span class="shot__num" aria-hidden="true">{pad(index + 1)}</span>
+                </button>
+              </figure>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <div class="container carousel__bar" data-reveal style="--reveal-delay: 180ms">
+      <button
+        type="button"
+        class="carousel__btn"
+        data-carousel-prev
+        aria-controls={trackId}
+        aria-label="Previous photo"
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+      <p class="carousel__count" aria-live="polite" data-carousel-count>{pad(1)} / {pad(total)}</p>
+      <button
+        type="button"
+        class="carousel__btn"
+        data-carousel-next
+        aria-controls={trackId}
+        aria-label="Next photo"
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="container carousel__progress-wrap" aria-hidden="true" data-reveal style="--reveal-delay: 240ms">
+      <span class="carousel__progress" data-carousel-progress></span>
+    </div>
+  </div>
+
+  <script type="application/json" data-showcase-photos set:html={photosJson}></script>
+  <PhotoLightbox />
+</section>
+
+<style>
+  .showcase {
+    --slide-h: clamp(var(--space-272), 66vh, var(--space-704));
+    --track-pad: clamp(var(--space-16), 5vw, var(--space-80));
+    padding-block: 0;
+  }
+
+  .showcase__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-32);
+    padding-bottom: clamp(var(--space-6), 0.9vw, var(--space-10));
+  }
+
+  .showcase__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-20), 1.8vw, var(--text-24));
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+  }
+
+  .showcase__hint {
+    font-size: var(--text-12);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .showcase__hint kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0.05em 0.4em;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: var(--space-6);
+    background: var(--paper-raised);
+    font-family: var(--font-body);
+    font-size: 0.875em;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+
+  .carousel {
+    position: relative;
+  }
+
+  /* Edge-to-edge native horizontal scroller. No JS needed to browse: touch,
+     trackpad and scrollbar-less swipe all work; snap settles on a photograph. */
+  .showcase__track {
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    margin: 0 0 0 -50vw;
+    padding: clamp(var(--space-8), 1.2vw, var(--space-16)) var(--track-pad) clamp(var(--space-10), 1.3vw, var(--space-16));
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(var(--space-14), 2vw, var(--space-28));
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--track-pad);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .showcase__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shot {
+    flex: 0 0 auto;
+    max-width: 86vw;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Known ratio: slide width = min(86vw, 66vh × w/h), height follows the ratio.
+     All 12 seed slides are 16:9 → 1173×660px at 1440×1000, 335×189px at 390×844. */
+  .shot--ratio {
+    width: min(86vw, calc(var(--slide-h) * var(--w) / var(--h)));
+  }
+
+  .shot__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .shot__button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: clamp(var(--space-12), 1.4vw, var(--space-20));
+    overflow: hidden;
+    cursor: zoom-in;
+    line-height: 0;
+    box-shadow:
+      0 1px 2px rgb(28 25 23 / 0.08),
+      0 26px 54px -36px rgb(28 25 23 / 0.55);
+    transition:
+      box-shadow 0.35s ease,
+      transform 0.45s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shot--ratio .shot__button {
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  /* Natural aspect ratio, never cropped. With ratio boxes the image (contain)
+     fills its exact box; a photo supplied without dimensions sizes itself
+     from its intrinsic ratio, capped at 86vw × 66vh. */
+  .shot__button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: contain;
+    transition:
+      transform 0.9s var(--ease-out),
+      opacity 0.4s ease;
+  }
+
+  .shot:not(.shot--ratio) .shot__button,
+  .shot:not(.shot--ratio) .shot__button img {
+    width: auto;
+    height: auto;
+    max-width: 86vw;
+    max-height: var(--slide-h);
+  }
+
+  /* Non-ratio slides without intrinsic dimensions (e.g. the cover, whose
+     dimensions are unknown) hold a 16:9 skeleton box until the image loads. */
+  .shot:not(.shot--ratio) .shot__button.is-loading,
+  .shot:not(.shot--ratio) .shot__button.is-error {
+    width: min(86vw, calc(var(--slide-h) * 16 / 9));
+    aspect-ratio: 16 / 9;
+  }
+
+  .shot:not(.shot--ratio) .shot__button.is-loading img,
+  .shot:not(.shot--ratio) .shot__button.is-error img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+  }
+
+  .shot__button:hover {
+    box-shadow:
+      0 2px 4px rgb(28 25 23 / 0.1),
+      0 34px 64px -34px rgb(28 25 23 / 0.6);
+  }
+
+  .shot__button:hover img,
+  .shot__button:focus-visible img {
+    transform: scale(1.018);
+  }
+
+  .shot__button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: var(--space-6);
+  }
+
+  .shot__num {
+    position: absolute;
+    left: var(--space-8);
+    bottom: var(--space-8);
+    z-index: 1;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--space-1000);
+    background: rgb(14 11 9 / 0.74);
+    color: #f4efe6;
+    font-family: var(--font-body);
+    font-size: var(--text-10);
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  /* Controls exist only with JS; without it the native scroller still works. */
+  .carousel__bar {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(var(--space-14), 2vw, var(--space-24));
+    padding-top: clamp(var(--space-14), 1.8vw, var(--space-20));
+  }
+
+  :global(.js) .carousel__bar {
+    display: flex;
+  }
+
+  .carousel__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-44);
+    height: var(--space-44);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-20);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s var(--ease-out);
+  }
+
+  .carousel__btn:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    transform: scale(1.05);
+  }
+
+  .carousel__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: var(--space-4);
+  }
+
+  .carousel__btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  .carousel__count {
+    min-width: 5.5ch;
+    text-align: center;
+    font-size: var(--text-12);
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .carousel__progress-wrap {
+    display: none;
+    height: var(--space-2);
+    margin-top: var(--space-14);
+    border-radius: var(--space-1000);
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  :global(.js) .carousel__progress-wrap {
+    display: block;
+  }
+
+  .carousel__progress {
+    display: block;
+    height: 100%;
+    width: 8.33%;
+    border-radius: inherit;
+    background: var(--accent-ink);
+    transition: width 0.3s var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot__button,
+    .shot__button img,
+    .carousel__btn,
+    .carousel__progress {
+      transition: none;
+    }
+
+    .shot__button:hover img,
+    .shot__button:focus-visible img,
+    .carousel__btn:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { createLightbox, type LightboxPhoto } from '../scripts/lightbox';
+  import { createSnapCarousel } from '../scripts/snap-carousel';
+
+  const initialized = new WeakSet<Element>();
+
+  const bootShowcases = () => {
+    document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+      if (initialized.has(root)) return;
+      const track = root.querySelector<HTMLElement>('[data-showcase-list]');
+      const dataEl = root.querySelector<HTMLScriptElement>('[data-showcase-photos]');
+      const dialog = root.querySelector<HTMLDialogElement>('[data-lightbox]');
+      const carouselEl = root.querySelector<HTMLElement>('[data-carousel]');
+      if (!track || !dataEl || !dialog || !carouselEl) return;
+      initialized.add(root);
+
+      let photos: LightboxPhoto[] = [];
+      try {
+        const parsed: unknown = JSON.parse(dataEl.textContent ?? '[]');
+        if (Array.isArray(parsed)) photos = parsed as LightboxPhoto[];
+      } catch {
+        photos = [];
+      }
+      if (photos.length === 0) return;
+
+      const lightbox = createLightbox(dialog, photos);
+      if (!lightbox) return;
+
+      createSnapCarousel({
+        keyRoot: carouselEl,
+        track,
+        prev: root.querySelector<HTMLButtonElement>('[data-carousel-prev]'),
+        next: root.querySelector<HTMLButtonElement>('[data-carousel-next]'),
+        count: root.querySelector<HTMLElement>('[data-carousel-count]'),
+        progress: root.querySelector<HTMLElement>('[data-carousel-progress]'),
+        buttonSelector: '.shot__button[data-index]',
+        onActivate: (index, button) => lightbox.open(index, button),
+      });
+    });
+  };
+
+  bootShowcases();
+  document.addEventListener('astro:page-load', bootShowcases);
+</script>

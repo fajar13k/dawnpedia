@@ -1,0 +1,236 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Dark page theme for the homepage moving showcase (dark canvas, no paper edges). */
+  dark?: boolean;
+}
+
+const {
+  title = 'Dawnpedia',
+  description = 'Photography portfolios and field notes — long walks, early light, and the stories behind the frames.',
+  dark = false,
+} = Astro.props;
+
+const fullTitle = title === 'Dawnpedia' ? title : `${title} — Dawnpedia`;
+const isHome = Astro.url.pathname === '/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={dark ? '#0e0c0b' : '#f4efe6'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://picsum.photos" crossorigin />
+    <ClientRouter />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem('dawnpedia-theme');
+          var theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          root.dataset.theme = theme;
+          if (
+            sessionStorage.getItem('dawnpedia:from-home') === '1' &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            root.classList.add('from-home');
+          }
+        } catch (error) {}
+        root.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body class:list={['page', isHome ? 'page--home' : 'page--gallery', { 'page--dark': dark }]}>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+      <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+      </svg>
+      <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+        <path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a.7.7 0 0 0-.9-.9A9.8 9.8 0 1 0 21 15.5a.7.7 0 0 0-.8-.9Z" />
+      </svg>
+    </button>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    {
+      /* Persisted homepage reel host placeholder: keeps the live WebGL scene
+         mounted (and hidden) while a gallery page is open, so returning home
+         resumes the exact same reel without re-hydration or a loader. */
+      !isHome && (
+        <div
+          class="home-reel-host home-reel-host--placeholder"
+          transition:persist="home-reel"
+          aria-hidden="true"
+        />
+      )
+    }
+
+    <script>
+      import { initSkeletonImages } from '../scripts/skeleton';
+
+      const root = document.documentElement;
+      let boundToggle: HTMLButtonElement | null = null;
+
+      const syncThemeToggle = () => {
+        const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+        if (!toggle) return;
+        const dark = root.dataset.theme === 'dark';
+        toggle.setAttribute('aria-pressed', String(dark));
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#151210' : '#f4efe6';
+      };
+
+      const bindThemeToggle = () => {
+        const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+        if (!toggle) return;
+        syncThemeToggle();
+        if (boundToggle === toggle) return;
+        boundToggle = toggle;
+        toggle.addEventListener('click', () => {
+          const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          const applyTheme = () => {
+            /* Flip tokens atomically: no half-transitioned colours mid-switch. */
+            root.classList.add('theme-switching');
+            root.dataset.theme = nextTheme;
+            try {
+              localStorage.setItem('dawnpedia-theme', nextTheme);
+            } catch {
+              /* storage may be unavailable — theme still toggles for this page */
+            }
+            syncThemeToggle();
+            window.dispatchEvent(new Event('dawnpedia:themechange'));
+
+            /* Restart the minimal icon pop/rotate animation (skipped under
+               reduced motion). */
+            if (!reduceMotion) {
+              toggle.classList.remove('is-toggling');
+              void toggle.offsetWidth;
+              toggle.classList.add('is-toggling');
+              window.setTimeout(() => toggle.classList.remove('is-toggling'), 420);
+            }
+
+            window.requestAnimationFrame(() => {
+              window.requestAnimationFrame(() => root.classList.remove('theme-switching'));
+            });
+          };
+
+          const startViewTransition = (
+            document as Document & { startViewTransition?: (update: () => void) => { finished?: Promise<unknown> } }
+          ).startViewTransition;
+
+          if (!reduceMotion && typeof startViewTransition === 'function') {
+            root.classList.add('theme-transition');
+            const cleanup = () => root.classList.remove('theme-transition');
+            try {
+              const transition = startViewTransition.call(document, applyTheme);
+              if (transition?.finished) transition.finished.finally(cleanup);
+              else cleanup();
+            } catch {
+              cleanup();
+              applyTheme();
+            }
+          } else {
+            applyTheme();
+          }
+        });
+      };
+
+      const initBase = () => {
+        initSkeletonImages(document);
+        bindThemeToggle();
+      };
+
+      /* Preserve theme + script state when Astro's ClientRouter swaps the DOM. */
+      document.addEventListener('astro:before-swap', (event) => {
+        const swapEvent = event as Event & { newDocument?: Document; to?: URL };
+        const newDoc = swapEvent.newDocument;
+        if (!newDoc) return;
+        newDoc.documentElement.classList.add('js');
+        if (root.dataset.theme) newDoc.documentElement.dataset.theme = root.dataset.theme;
+        if (root.classList.contains('theme-switching')) {
+          newDoc.documentElement.classList.add('theme-switching');
+        }
+        let arrivingFromHome = false;
+        try {
+          arrivingFromHome =
+            sessionStorage.getItem('dawnpedia:from-home') === '1' &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch {
+          arrivingFromHome = false;
+        }
+        if (arrivingFromHome || root.classList.contains('from-home')) {
+          newDoc.documentElement.classList.add('from-home');
+        }
+      });
+
+      initBase();
+      document.addEventListener('astro:page-load', initBase);
+    </script>
+  </body>
+</html>
+
+<style>
+  /* The site has no header, nav or footer chrome — photographs are the page.
+     The skip link stays as the first focusable element for keyboard users. */
+  .skip-link {
+    position: fixed;
+    top: var(--space-12);
+    left: var(--space-16);
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--space-44);
+    padding: var(--space-10) var(--space-16);
+    border-radius: var(--space-1000);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-14);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 30px -10px rgb(28 25 23 / 0.6);
+    transform: translateY(calc(-100% - var(--space-20)));
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid var(--accent);
+    outline-offset: var(--space-4);
+  }
+
+  /* On the dark homepage stage the skip pill flips to paper-on-ink */
+  .page--dark .skip-link {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .page--dark .skip-link:focus,
+  .page--dark .skip-link:focus-visible {
+    outline-color: #e58a4b;
+  }
+</style>
