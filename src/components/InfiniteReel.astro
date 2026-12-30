@@ -1,10 +1,9 @@
 ---
-interface ReelGallery {
-  id: string;
-  title: string;
-  tag: string;
-  coverImage: string;
-}
+import type { ReelGallery } from '../lib/types';
+import ReelBrand from './ReelBrand.astro';
+import ReelGrid from './ReelGrid.astro';
+import ReelHud from './ReelHud.astro';
+import ReelLoader from './ReelLoader.astro';
 
 interface Props {
   galleries: ReelGallery[];
@@ -12,187 +11,49 @@ interface Props {
 
 const { galleries } = Astro.props;
 const dataJson = JSON.stringify(galleries).replace(/</g, '\\u003c');
-const uid = `reel-${Math.random().toString(36).slice(2, 8)}`;
-const hintId = `${uid}-hint`;
-const pad = (value: number) => String(value).padStart(2, '0');
+const hintId = `reel-${Math.random().toString(36).slice(2, 8)}-hint`;
 ---
 
 <div class="reel" data-reel>
-  {/* Static reel — the whole site works here without JS/WebGL and with reduced motion */}
-  <ol class="reel-fallback" data-reel-fallback aria-label="Galleries">
-    {
-      galleries.map((gallery, index) => (
-        <li class="reel-fallback__item">
-          <a class="reel-fallback__card" href={`/gallery/${gallery.id}/`} data-reel-link data-index={index}>
-            <span class="reel-fallback__media" data-skeleton-media>
-              <img
-                src={gallery.coverImage}
-                alt={`Cover photograph for ${gallery.title}`}
-                width="1600"
-                height="900"
-                loading={index < 2 ? 'eager' : 'lazy'}
-                decoding="async"
-              />
-              <span class="reel-fallback__num" aria-hidden="true">{pad(index + 1)}</span>
-            </span>
-            <span class="reel-fallback__body">
-              <span class="reel-fallback__title">{gallery.title}</span>
-              <span class="reel-fallback__tag">{gallery.tag}</span>
-            </span>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <ReelGrid galleries={galleries} />
 
-  {/* WebGL stage (shown only once the Three.js scene is ready) */}
-  <div
-    class="reel-viewport"
-    data-reel-viewport
-    tabindex="0"
-    role="region"
-    aria-roledescription="carousel"
-    aria-label="Dawnpedia gallery reel"
-    aria-describedby={hintId}
-  >
-    <canvas class="reel-canvas" data-reel-canvas aria-hidden="true"></canvas>
-  </div>
-
-  <div class="reel-top">
-    <div class="reel-brand" role="img" aria-label="Dawnpedia — photo diaries">
-      <svg class="reel-brand__seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id={`${uid}-brand-bg`} cx="35%" cy="26%" r="84%">
-            <stop offset="0%" stop-color="#b24d22" />
-            <stop offset="100%" stop-color="#7a3418" />
-          </radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="96" fill={`url(#${uid}-brand-bg)`} />
-        <circle cx="100" cy="100" r="96" fill="none" stroke="#f4efe6" stroke-opacity="0.55" stroke-width="3" />
-        <circle cx="100" cy="93" r="21" fill="#f4efe6" />
-        <g stroke="#f4efe6" stroke-width="6" stroke-linecap="round">
-          <line x1="48" y1="128" x2="152" y2="128" />
-          <line x1="62" y1="143" x2="138" y2="143" />
-          <line x1="78" y1="158" x2="122" y2="158" />
-        </g>
-      </svg>
-      <span class="reel-brand__name">Dawnpedia</span>
-    </div>
-
-    <p class="reel-hint" id={hintId} data-reel-hint>Select a cover — open its diary</p>
-  </div>
-
-  <div class="reel-hud" data-reel-hud>
-    <div class="reel-hud__side reel-hud__side--left">
-      <button
-        type="button"
-        class="reel-hud__btn reel-hud__pause"
-        data-reel-pause
-        aria-label="Pause auto-scroll"
-        aria-pressed="false"
-        title="Pause auto-scroll"
-      >
-        <svg class="reel-hud__icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
-          <rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" />
-        </svg>
-        <svg class="reel-hud__icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.4-6.8a.6.6 0 0 0 0-1L8.92 4.7A.6.6 0 0 0 8 5.2Z" fill="currentColor" />
-        </svg>
-      </button>
-      <button type="button" class="reel-hud__btn" data-reel-prev aria-label="Previous project">
-        <span aria-hidden="true">←</span>
-      </button>
-    </div>
-    <div class="reel-hud__info">
-      <p class="reel-hud__title" data-reel-title></p>
-      <p class="reel-hud__tag">
-        <span data-reel-count>{pad(1)} / {pad(galleries.length)}</span>
-        <span aria-hidden="true"> · </span>
-        <span data-reel-tag></span>
-      </p>
-    </div>
-    <div class="reel-hud__side reel-hud__side--right">
-      <button type="button" class="reel-hud__btn" data-reel-next aria-label="Next project">
-        <span aria-hidden="true">→</span>
-      </button>
-      <span class="reel-hud__slot" data-reel-toggle-slot></span>
-    </div>
-    <p class="visually-hidden" role="status" aria-live="polite" data-reel-status></p>
-  </div>
-
-  <div class="reel-loader" data-reel-loader aria-hidden="true">
-    <div class="reel-loader__cards">
-      <span class="reel-loader__card skeleton-static"></span>
-      <span class="reel-loader__card skeleton-static"></span>
-      <span class="reel-loader__card skeleton-static"></span>
-    </div>
-    <div class="reel-loader__meter">
-      <div class="reel-loader__track">
-        <div class="reel-loader__fill" data-reel-loader-fill></div>
-      </div>
-      <p class="reel-loader__pct" data-reel-loader-pct>0%</p>
-    </div>
-  </div>
+  <ReelBrand hintId={hintId} />
+  <ReelHud total={galleries.length} />
+  <ReelLoader />
 
   <script type="application/json" data-reel-galleries set:html={dataJson}></script>
 </div>
 
 <style is:global>
   /* ================================================================
-     Homepage infinite reel: fallback strip → Three.js curved stage → loader.
+     Homepage: 2D infinite cover grid (dark-only) + first-load preload bar.
+     Static SSR: `.reel-grid` is a normal responsive grid of 27 linked cards
+     (no JS / reduced motion). Live (`.reel.is-live`): the same list becomes a
+     fixed full-viewport plane; grid-scene.ts positions the tiles in 2D.
      ================================================================ */
   .reel {
     position: relative;
     min-height: 100dvh;
     color: var(--ink);
-    background-color: var(--paper);
-    background-image: var(--home-bg);
+    background: var(--night);
   }
 
   body.page--home:has(.reel.is-live) {
     overflow: hidden;
   }
 
-  /* On gallery pages the persisted homepage host stays mounted but hidden. */
-  .page--gallery .home-reel-host {
-    display: none;
-  }
-
-  /* Soft paper fades keep the centred brand/hint and bottom HUD legible even
-     when a photograph passes behind them (portrait stack, static scroller). */
-  .reel::before,
-  .reel::after {
+  /* Soft ink fade behind the centred brand/hint so tiles pan underneath it
+     without hurting legibility; the plane itself runs edge to edge. */
+  .reel::before {
     content: '';
     position: fixed;
+    top: 0;
     left: 0;
     right: 0;
-    z-index: 20;
-    pointer-events: none;
-  }
-
-  .reel::before {
-    top: 0;
     height: clamp(var(--space-88), 14vh, var(--space-112));
-    background: linear-gradient(
-      to bottom,
-      var(--paper) 0%,
-      var(--paper) 70%,
-      rgb(var(--paper-rgb) / 0.85) 88%,
-      rgb(var(--paper-rgb) / 0) 100%
-    );
-  }
-
-  .reel::after {
-    bottom: 0;
-    height: clamp(var(--space-96), 14vh, var(--space-128));
-    background: linear-gradient(
-      to top,
-      var(--paper) 0%,
-      var(--paper) 65%,
-      rgb(var(--paper-rgb) / 0.85) 86%,
-      rgb(var(--paper-rgb) / 0) 100%
-    );
+    z-index: var(--z-fade);
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--night) 0%, var(--night) 72%, transparent 100%);
   }
 
   .reel.is-live {
@@ -200,13 +61,13 @@ const pad = (value: number) => String(value).padStart(2, '0');
     overflow: hidden;
   }
 
-  /* ---------- Top chrome: centred brand + scroll hint stack (decorative) ---------- */
+  /* ---------- Top chrome: centred brand + hint stack (decorative) ---------- */
   .reel-top {
     position: fixed;
     top: var(--top-inset);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 30;
+    z-index: var(--z-chrome);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -234,7 +95,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
     height: var(--space-44);
     display: block;
     flex: none;
-    filter: drop-shadow(0 6px 14px rgb(28 25 23 / 0.22));
+    filter: var(--shadow-seal);
   }
 
   .reel-brand__name {
@@ -246,201 +107,283 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .reel-hint {
-    font-size: var(--text-12);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     line-height: 1.3;
-    color: var(--muted);
     pointer-events: none;
   }
 
-  /* ---------- Static fallback reel (no JS / reduced motion / no WebGL / loading) ---------- */
-  .reel-fallback {
+  /* ---------- Cover grid: SSR static layout (no JS / reduced motion) ---------- */
+  /* While the grid is booting or the preload bar is up, hide the static list so
+     it never flashes before the 2D plane appears. */
+  .reel.is-booting .reel-grid,
+  .reel.is-loading .reel-grid {
+    visibility: hidden;
+  }
+
+  .reel-stage {
+    position: relative;
+  }
+
+  .reel-grid {
     list-style: none;
-    margin: 0;
-    padding: clamp(var(--space-84), 11vh, var(--space-104)) 0 clamp(var(--space-24), 4vh, var(--space-40));
-    display: flex;
-    align-items: flex-start;
-    gap: clamp(var(--space-14), 2vw, var(--space-28));
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: clamp(var(--space-16), 4vw, var(--space-40));
-    padding-inline: clamp(var(--space-16), 4vw, var(--space-40));
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: #c9beb0 transparent;
+    width: min(var(--container), 100% - (var(--gutter) * 2));
+    margin-inline: auto;
+    padding: clamp(var(--space-112), 14vh, var(--space-136)) 0 clamp(var(--space-72), 10vh, var(--space-96));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--space-320)), 1fr));
+    gap: clamp(var(--space-16), 2vw, var(--space-28));
   }
 
-  .reel-fallback__item {
-    flex: 0 0 auto;
-    width: min(78vw, var(--space-528));
-    scroll-snap-align: start;
+  .reel-tile {
+    min-width: 0;
   }
 
-  @media (min-width: 900px) {
-    .reel-fallback__item {
-      width: min(38vw, var(--space-480));
-    }
-  }
-
-  /* Portrait phones: the fallback is a vertical snap reel so the screen is
-     filled with photographs instead of one small horizontal band. */
-  @media (max-width: 720px) and (orientation: portrait) {
-    .reel-fallback {
-      flex-direction: column;
-      align-items: stretch;
-      height: 100dvh;
-      max-height: 100dvh;
-      padding: var(--space-100) clamp(var(--space-16), 4vw, var(--space-24)) var(--space-36);
-      gap: var(--space-24);
-      overflow-x: hidden;
-      overflow-y: auto;
-      scroll-snap-type: y proximity;
-      scroll-padding-block-start: var(--space-100);
-    }
-
-    .reel-fallback__item {
-      width: 100%;
-      scroll-snap-align: center;
-    }
-  }
-
-  @media (max-width: 900px) and (orientation: landscape) {
-    .reel-fallback__item {
-      width: min(62vw, var(--space-528));
-    }
-  }
-
-  .reel-fallback__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-    text-decoration: none;
-    color: inherit;
-    border-radius: var(--space-20);
-  }
-
-  .reel-fallback__media {
+  /* Card: 16:9 rounded tile with the cover photo, a bottom ink gradient and the
+     title + tag line overlay (demo-grid look, Dawnpedia type). */
+  .reel-card {
     position: relative;
     display: block;
-    aspect-ratio: 16 / 9;
-    border-radius: clamp(var(--space-12), 1.4vw, var(--space-20));
     overflow: hidden;
-    box-shadow:
-      0 1px 2px rgb(28 25 23 / 0.08),
-      0 26px 54px -36px rgb(28 25 23 / 0.55);
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-tile);
+    background: var(--skeleton-base);
+    color: var(--on-photo);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
+    transition: box-shadow 0.3s ease;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .reel-fallback__media img {
+  /* Oversized by 20px on every side + 1.18× scale: room for the collection
+     parallax (each photo shifts toward the viewport centre by up to ±60px /
+     ±44px, set per tile as --px/--py in grid-scene.ts) without exposing an edge. */
+  .reel-card__media {
+    position: absolute;
+    inset: calc(var(--space-20) * -1);
+    display: block;
+  }
+
+  .reel-card__img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition:
-      transform 0.8s var(--ease-out),
-      opacity 0.4s ease;
+    pointer-events: none;
+    transform: translate3d(
+        calc(var(--px, 0) * var(--space-60)),
+        calc(var(--py, 0) * var(--space-44)),
+        0
+      )
+      scale(1.18);
   }
 
-  .reel-fallback__card:hover .reel-fallback__media img,
-  .reel-fallback__card:focus-visible .reel-fallback__media img {
-    transform: scale(1.035);
-  }
-
-  .reel-fallback__num {
+  .reel-card__shade {
     position: absolute;
-    left: var(--space-10);
-    bottom: var(--space-10);
-    padding: var(--space-4) var(--space-8);
-    border-radius: var(--space-1000);
-    background: rgb(18 14 11 / 0.72);
-    color: #fff;
-    font-size: var(--text-10);
-    font-weight: 650;
-    letter-spacing: 0.1em;
-    font-variant-numeric: tabular-nums;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgb(8 6 5 / 0.9) 0%,
+      rgb(8 6 5 / 0.62) 26%,
+      rgb(8 6 5 / 0.16) 52%,
+      rgb(8 6 5 / 0) 72%
+    );
   }
 
-  .reel-fallback__body {
+  .reel-card__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding-inline: var(--space-4);
+    padding: clamp(var(--space-16), 2vw, var(--space-28));
+    pointer-events: none;
   }
 
-  .reel-fallback__title {
+  .reel-card__title {
     font-family: var(--font-display);
-    font-size: clamp(var(--text-20), 1.5vw, var(--text-24));
+    font-size: clamp(var(--text-16), 1.5vw, var(--text-24));
     font-weight: 600;
-    line-height: 1.18;
+    line-height: 1.14;
     letter-spacing: -0.012em;
+    color: var(--on-photo);
+    text-wrap: balance;
   }
 
-  .reel-fallback__tag {
-    font-size: var(--text-12);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .reel-card .reel-card__tag {
+    color: var(--on-photo-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .reel-fallback__card:focus-visible {
+  /* Hover hairline + active (keyboard-selected) accent ring, drawn above the photo. */
+  .reel-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 2px rgb(244 239 230 / 0.18);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .reel-card:hover::after {
+    opacity: 1;
+  }
+
+  .reel-card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .reel-tile.is-active .reel-card::after {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .reel-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: var(--space-6);
   }
 
-  /* ---------- Live stage (WebGL) ---------- */
-  .reel-viewport {
+  /* ---------- Live 2D plane (JS) ---------- */
+  .reel.is-live .reel-stage {
     position: fixed;
     inset: 0;
     z-index: 1;
-    display: none;
+    overflow: hidden;
     touch-action: none;
     cursor: grab;
     outline: none;
   }
 
-  .reel-viewport.is-grabbing {
+  .reel.is-live .reel-stage.is-dragging {
     cursor: grabbing;
   }
 
-  .reel-viewport.is-pointing {
-    cursor: pointer;
-  }
-
-  .reel-viewport:focus-visible {
+  /* Inset keyboard focus ring on the interactive grid surface. */
+  .reel.is-live .reel-stage:focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: calc(var(--space-6) * -1);
     border-radius: var(--space-12);
   }
 
-  .reel.is-live .reel-viewport {
+  .reel.is-live .reel-grid {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
     display: block;
+    overflow: visible;
   }
 
-  .reel.is-live .reel-fallback {
-    display: none;
+  .reel.is-live .reel-tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--tile-w, var(--space-480));
+    height: var(--tile-h, var(--space-272));
+    will-change: transform;
+    animation: reel-tile-in 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--tile-order, 0) * 18ms);
   }
 
-  .reel-canvas {
-    display: block;
+  .reel.is-live .reel-card {
     width: 100%;
     height: 100%;
+    aspect-ratio: auto;
   }
 
-  /* ---------- HUD (live only) ---------- */
+  .reel.is-live .reel-card__body {
+    gap: var(--space-6);
+    padding: var(--space-24) var(--space-28);
+  }
+
+  .reel.is-live .reel-card__title {
+    font-size: var(--text-24);
+  }
+
+  @keyframes reel-tile-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .reel.is-transitioning .reel-top,
+  .reel.is-transitioning .reel-hud {
+    opacity: 0;
+  }
+
+  .reel.is-transitioning .reel-stage {
+    pointer-events: none;
+  }
+
+  /* Return from a gallery: the fullscreen cover clone shrinks into its active
+     tile (page-transition.ts), so the tile waits hidden and the brand/HUD fade
+     back in once it lands; input waits until the grid settles too. */
+  .reel.is-returning .reel-top,
+  .reel.is-returning .reel-hud {
+    opacity: 0;
+  }
+
+  .reel.is-returning .reel-stage {
+    pointer-events: none;
+  }
+
+  /* `visibility` (not opacity/animation) so removing the class never restarts
+     the tile's entry fade — the tile simply reappears under the landed clone. */
+  .reel.is-live .reel-tile.is-arriving {
+    visibility: hidden;
+  }
+
+  /* Fallback when the returned tile is off-screen: a soft grid fade/settle. */
+  .reel.is-live.is-return-fade .reel-stage {
+    animation: reel-return-in 0.55s var(--ease-out) both;
+  }
+
+  @keyframes reel-return-in {
+    from {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- HUD (live only): Prev | info | Next ---------- */
   .reel-hud {
     position: fixed;
     left: 50%;
     bottom: clamp(var(--space-14), 2.2vh, var(--space-24));
     transform: translateX(-50%);
-    z-index: 30;
-    width: min(var(--space-896), 100% - var(--space-24));
+    z-index: var(--z-chrome);
+    width: min(var(--space-704), 100% - var(--space-24));
     display: none;
     align-items: center;
     column-gap: clamp(var(--space-10), 1.4vw, var(--space-20));
+    padding: var(--space-6) var(--space-8);
+    border: 1px solid rgb(244 239 230 / 0.12);
+    border-radius: var(--radius-pill);
+    background: rgb(13 11 10 / 0.74);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 50px -24px rgb(0 0 0 / 0.8);
     transition: opacity 0.25s ease;
   }
 
@@ -462,99 +405,6 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
   .reel-hud__side--right {
     justify-self: start;
-  }
-
-  /* Right-hand slot holds the theme toggle once the live scene is ready;
-     it reserves 44px before/without JS so the HUD stays symmetric. */
-  .reel-hud__slot {
-    display: block;
-    width: var(--space-44);
-    height: var(--space-44);
-    flex: none;
-  }
-
-  /* Theme toggle seated in the bottom HUD next to Next. */
-  .reel-hud .theme-toggle {
-    position: static;
-    flex: none;
-    background: var(--paper-raised);
-    border-color: var(--line);
-    color: var(--ink);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .reel-hud .theme-toggle:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-  }
-
-  .reel-hud .theme-toggle:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: var(--space-4);
-  }
-
-  .reel.is-transitioning .reel-top,
-  .reel.is-transitioning .reel-hud {
-    opacity: 0;
-  }
-
-  .reel.is-transitioning .reel-viewport {
-    pointer-events: none;
-  }
-
-  .reel-hud__btn {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-44);
-    height: var(--space-44);
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--paper-raised);
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: var(--text-20);
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.2s var(--ease-out);
-  }
-
-  .reel-hud__btn:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    transform: scale(1.05);
-  }
-
-  .reel-hud__pause svg {
-    grid-area: 1 / 1;
-    width: var(--space-16);
-    height: var(--space-16);
-    display: block;
-  }
-
-  .reel-hud__pause .reel-hud__icon-play {
-    display: none;
-  }
-
-  .reel-hud__pause[aria-pressed='true'] .reel-hud__icon-pause {
-    display: none;
-  }
-
-  .reel-hud__pause[aria-pressed='true'] .reel-hud__icon-play {
-    display: block;
-  }
-
-  .reel-hud__btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: var(--space-4);
   }
 
   /* Fixed-width info block: long titles/locations ellipsize instead of
@@ -579,15 +429,22 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
   .reel-hud__tag {
     margin-top: var(--space-2);
-    font-size: var(--text-10);
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 768px) {
+    .reel-card__body,
+    .reel.is-live .reel-card__body {
+      gap: var(--space-2);
+      padding: var(--space-16);
+    }
+
+    .reel-card__title,
+    .reel.is-live .reel-card__title {
+      font-size: var(--text-16);
+    }
   }
 
   @media (max-width: 520px) {
@@ -618,6 +475,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
       grid-template-columns: auto minmax(0, 1fr) auto;
       column-gap: var(--space-6);
       width: calc(100% - var(--space-16));
+      padding: var(--space-6);
     }
 
     .reel-hud__side {
@@ -666,11 +524,11 @@ const pad = (value: number) => String(value).padStart(2, '0');
     }
   }
 
-  /* ---------- Loader ---------- */
+  /* ---------- First-load preload bar ---------- */
   .reel-loader {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: var(--z-loader);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -683,7 +541,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
     display: flex;
   }
 
-  /* Skeleton cards echo the reel while cover textures are still loading. */
+  /* Skeleton cards echo the grid while cover images are still downloading. */
   .reel-loader__cards {
     display: flex;
     align-items: center;
@@ -697,12 +555,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
     width: clamp(var(--space-104), 20vw, var(--space-272));
     aspect-ratio: 16 / 9;
     border-radius: clamp(var(--space-10), 1.2vw, var(--space-20));
-    background-color: var(--skeleton-base);
-    background-image: linear-gradient(100deg, transparent 15%, var(--skeleton-shine) 42%, transparent 68%);
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    box-shadow: 0 20px 44px -30px rgb(28 25 23 / 0.35);
-    animation: skeleton-sweep 1.5s ease-in-out infinite;
+    box-shadow: var(--shadow-loader);
   }
 
   .reel-loader__card:nth-child(1),
@@ -766,26 +619,23 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .reel-fallback__media img,
+    .reel-top,
     .reel-hud,
-    .reel-hud__btn,
-    .reel-loader__fill {
+    .reel-loader__fill,
+    .reel-card {
       transition: none;
-      animation: none;
     }
 
-    .reel-fallback__card:hover .reel-fallback__media img,
-    .reel-fallback__card:focus-visible .reel-fallback__media img,
-    .reel-hud__btn:hover {
-      transform: none;
+    .reel.is-live .reel-tile {
+      animation: none;
     }
   }
 </style>
 
 <script>
   import { bootReelPage } from '../scripts/reel';
+  import { onPageLoad } from '../scripts/lifecycle';
 
   /* Works on initial load and after every ClientRouter page swap. */
-  document.addEventListener('astro:page-load', bootReelPage);
-  bootReelPage();
+  onPageLoad(bootReelPage);
 </script>

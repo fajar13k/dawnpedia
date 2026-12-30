@@ -1,10 +1,10 @@
 # Dawnpedia
 
-A photography portfolio built with **Astro 7**, designed as a **photo-only site — no header, no navigation, no hero, no footer**, with a **light & dark theme toggle**. The homepage is an **infinite curved 3-row marquee**: 27 galleries split into 9 cards per row on desktop (three curved rows of 16:9 covers that bend away from the viewer in Three.js), with rows 1 and 3 drifting left → right and the middle row drifting right → left. Auto motion pauses when you hover a cover, focus anything inside the reel, or press the HUD **Pause** button, and starts paused under reduced motion. On phones it switches to one **vertical** auto-moving column for room (cards drift upward, same shadows/edge fade, pause/focus controls). Selecting a cover **zooms it to fullscreen then goes straight to that gallery's page** — no preview overlay in between. The gallery page opens on the full-screen cover with the gallery info softly vignetted at the bottom-left and a "Scroll ↓" cue, with the navigation already available (transparent over the cover, turning solid on scroll); clicking the cover or scrolling continues to **the frames** showcase first, then **the story**, then a colophon.
+A photography portfolio built with **Astro 7**, designed as a **photo-only site — no header, no navigation, no hero, no footer** — in a single **dark ink theme**. The homepage is a **user-driven infinite 2D grid**: all 27 gallery covers sit on a full-viewport draggable plane of rounded **16:9 cards** (cover photo + title + tag overlay, demo-grid style). Nothing auto-moves — you explore by dragging, scrolling/trackpad, swiping, arrow keys or the HUD Prev/Next, and the plane wraps forever in every direction. Selecting a cover **zooms it to fullscreen then goes straight to that gallery's page** — no preview overlay in between. The gallery page opens on the full-screen cover with the gallery info softly vignetted at the bottom-left and a "Scroll ↓" cue, with the navigation already available (transparent over the cover, turning solid on scroll); clicking the cover or scrolling continues to **the frames** showcase first, then **the story**, then a colophon.
 
-All three.js/GSAP code loads only on the homepage, and only when WebGL is available and reduced motion isn't requested — otherwise a server-rendered static reel of real links takes over.
+It's built entirely with DOM/CSS transforms — no WebGL, no Three.js, no GSAP. On phones the grid uses smaller 16:9 cards and the same 2D panning. On an uncached first visit a preload bar (with skeleton cards and `%`) tracks the 27 covers; if they're already cached the grid appears without it. With JS disabled or `prefers-reduced-motion: reduce`, the same 27 covers render as a plain responsive grid of real links that navigates natively.
 
-No high-resolution images live in this repository — photo URLs point at external object storage (Cloudflare R2 custom domain, or anything else reachable over HTTPS). The 27 placeholder galleries currently use `picsum.photos` seeds so the site previews richly out of the box; replace them with your own shoots whenever you're ready.
+No high-resolution images live in this repository — photo URLs point at external object storage (Cloudflare R2 custom domain / r2.dev / any HTTPS host). The 27 placeholder galleries currently use `picsum.photos` seeds so the site previews richly out of the box; replace them with your own shoots whenever you're ready.
 
 ## Quick start
 
@@ -19,39 +19,66 @@ npm run build     # static production build to ./dist
 npm run preview   # serve the production build locally
 ```
 
-Dependencies: `astro`, `three` + `@types/three` (homepage 3D curved marquee), `gsap` (tweens for hover / expand / collapse), `@astrojs/check` + `typescript` (dev).
+Dependencies: `astro` only (plus `@astrojs/check` + `typescript` for dev). The 2D grid, preload bar and transitions are hand-written DOM/CSS/TypeScript.
 
 ## Project structure
 
 ```text
 scripts/
-└── generate-frontmatter.mjs      # CLI: folder of images + R2 base URL → YAML `photos:` block
+├── generate-frontmatter.mjs      # CLI: folder of images + R2 base URL → YAML `photos:` block
+└── check-spacing.mjs             # Guard: all CSS spacing/type must use --space-*/--text-* rem tokens
 src/
 ├── components/
-│   ├── InfiniteReel.astro        # Homepage: canvas stage, loader skeleton, brand mark, hint, HUD,
-│   │                             #   static fallback reel
+│   ├── Button.astro              # Design-system control (variants, shapes, lift, <a>/<button>)
+│   ├── Icon.astro                # Shared icon set (arrows, close)
+│   ├── SunSeal.astro             # Sun seal mark (gradient brand / flat colophon)
+│   ├── MetaLine.astro            # "date · location · N frames" line with <time> support
+│   ├── InfiniteReel.astro        # Homepage orchestrator + global .reel-* styles (grid, cards, HUD pill, loader, glow)
+│   ├── ReelGrid.astro            # All 27 covers as real <a> cards (SSR static grid → upgraded to the 2D plane)
+│   ├── ReelBrand.astro           # Centred decorative brand + hint
+│   ├── ReelHud.astro             # Bottom HUD pill (Prev | info | Next)
+│   ├── ReelLoader.astro          # First-load preload bar: skeleton cards + cover progress meter
 │   ├── PhotoShowcase.astro       # Gallery page: horizontal scroll-snap photo carousel + lightbox
-│   └── PhotoLightbox.astro       # Shared native <dialog> lightbox (markup + styles)
+│   ├── PhotoLightbox.astro       # Shared native <dialog> lightbox (markup + styles)
+│   ├── GalleryNav.astro          # Transparent-over-cover → solid gallery nav
+│   ├── CoverHero.astro           # Full-bleed cover + info + scroll cue
+│   ├── DiaryStory.astro          # "The story" section + Markdown body styles
+│   └── GalleryColophon.astro     # Credits, meta and All galleries / Back to top links
+├── lib/
+│   ├── format.ts                 # pad2, formatGalleryDate, frameCount, galleryTag
+│   └── types.ts                  # Shared ReelGallery type
 ├── scripts/
-│   ├── reel.ts                   # Homepage controller: boot/modes, HUD/keyboard, direct navigation
-│   ├── reel-scene.ts             # Three.js curved 3-row marquee (1 row on phones) + GSAP tweens
+│   ├── reel.ts                   # Homepage controller: preload bar, static→plane upgrade, HUD, zoom → navigate, SPA lifecycle
+│   ├── grid-scene.ts             # 2D torus plane: tile layout/wrap, drag+inertia, wheel, keyboard lattice, active cover, resize
+│   ├── gallery-page.ts           # Gallery behaviour: weighted scroll, nav, reveal, return memory
 │   ├── snap-carousel.ts          # Shared scroll-snap carousel controller (buttons/counter/progress/keys)
 │   ├── skeleton.ts               # Image skeleton/shimmer helper for loading media
-│   ├── page-transition.ts        # Cover zoom homepage ⇄ gallery transitions + return-card memory
+│   ├── page-transition.ts        # Cover zoom + return-card memory
+│   ├── motion.ts                 # prefersReducedMotion() helper
+│   ├── lifecycle.ts              # onPageLoad(init) for ClientRouter swaps
 │   └── lightbox.ts               # Shared lightbox controller (open/close/arrows/focus/setPhotos)
 ├── content.config.ts             # `galleries` collection schema (glob loader + Zod 4)
 ├── content/
 │   └── galleries/
 │       └── *.md                  # 27 seed galleries — replace or delete freely
 ├── layouts/
-│   └── BaseLayout.astro          # Minimal shell: skip link + <main> only, metadata, global styles
+│   └── BaseLayout.astro          # Minimal shell: skip link + <main>, metadata, first-load glow, global styles
 ├── pages/
 │   ├── index.astro               # Visually-hidden h1 + JSON payload + <InfiniteReel>
 │   └── gallery/
-│       └── [slug].astro          # Cover hero (info bottom-left + cue) → The frames → The story → colophon
+│       └── [slug].astro          # Composition: GalleryNav → CoverHero → PhotoShowcase → DiaryStory → GalleryColophon
 └── styles/
-    └── global.css                # Design tokens, reset, shared helpers
+    └── global.css                # Design tokens (dark-only), reset, design-system primitives, glow, reduced-motion baseline
 ```
+
+## Design system
+
+Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-system--tokens-primitives--shared-components) for the full inventory.
+
+- **Tokens (`src/styles/global.css`):** the dark ink palette (`--paper`, `--paper-raised`, `--ink*`, `--muted`, `--line`, `--accent*`), fixed on-media colours (`--on-photo*`, `--peach`, `--ember`, `--glass-*`, `--viewer-surface`, `--badge-*`), elevation (`--shadow-card`, `--shadow-float`, `--shadow-seal`, `--shadow-nav`, …), focus (`--focus-ring`, `--focus-ring-offset`), controls (`--control-size: 44px`, `--transition-control`, `--transition-lift`), radii (`--radius-pill`, `--radius-card`, `--radius-photo`, `--radius-tile`), layout (`--scroll-offset`, `--measure-prose`, `--measure-narrow`, `--reveal-step`), the first-load glow palette (`--page-glow-*`) and a `--z-*` layering scale.
+- **Primitives:** `.btn` (variants `--paper`, `--dark`, `--viewer`, `--ink`, `--ghost`; shapes `--round`; `--lift` hover scale) covers every button/action link; `.eyebrow`, `.meta` / `.meta--sm`, `.section-title` cover repeated type; `.media-badge` the index-pill primitive; `.skeleton` the bare shimmer block. One global `:focus-visible` rule draws every focus ring from `--focus-ring`.
+- **Components:** `Button.astro` (forwards `data-*`/`aria-*`/legacy classes), `Icon.astro`, `SunSeal.astro`, `MetaLine.astro`, plus small feature components for the homepage grid (`ReelGrid`, `ReelBrand`, `ReelHud`, `ReelLoader`), gallery (`GalleryNav`, `CoverHero`, `DiaryStory`, `GalleryColophon`) and viewer (`PhotoLightbox`, `PhotoShowcase`).
+- **Helpers:** `lib/format.ts` (`pad2`, `formatGalleryDate`, `frameCount`, `galleryTag`), `scripts/lifecycle.ts` (`onPageLoad`) and `scripts/motion.ts` (`prefersReducedMotion`).
 
 ## Adding a gallery
 
@@ -63,18 +90,18 @@ src/
    title: First Light on the Harbor
    date: 2026-11-08
    location: "Kochi, Kerala"          # optional
-   coverImage: "https://media.example.com/galleries/kochi/cover.jpg"
+   coverImage: "https://media.example.com/galleries/kochi/cover.webp"
    photos:
-     - url: "https://media.example.com/galleries/kochi/IMG_0421.jpg"
+     - url: "https://media.example.com/galleries/kochi/frame-01.webp"
        alt: "Fishing boats resting on still water before sunrise"
        caption: "05:42 — the jetty is still asleep."   # optional
-       width: 1280                      # optional intrinsic size — reserves the photo's
-       height: 720                      # exact aspect ratio reserved in the showcase (no layout shift)
+       width: 2400                      # optional intrinsic size — reserves the photo's
+       height: 1350                     # exact aspect ratio in the showcase (no layout shift)
    ---
    ```
 
-   - **Cover = 16:9.** The cover appears on the homepage reel card, opens the gallery page as a full-bleed edge-to-edge image (`object-fit: cover`, no blurred backdrop or background margins, with a minimal vignette and the gallery info bottom-left), and is the first slide of "The frames" showcase/lightbox (shown whole there). Make it 16:9 (e.g. 1600×900); any other ratio still works (centre-cropped in the 16:9 reel card and cover hero, shown whole in the showcase).
-   - **Photos keep their own shape.** The showcase carousel shows photos at their natural aspect ratio — 16:9 seed photos are 1280×720, but portrait, square or panorama uploads render as-is, never cropped. Supplying matching `width`/`height` just lets the slide/box reserve that ratio before the image loads; never put wrong dimensions (omit instead and the media sizes itself on load).
+   - **Cover = 16:9.** The cover is the homepage grid card (16:9, centre-cropped, title + tag overlay), opens the gallery page as a full-bleed edge-to-edge hero (`object-fit: cover`, minimal vignette + info bottom-left), and is the first slide of "The frames" showcase/lightbox (shown whole there). Export it 16:9 (e.g. 2400×1350 WebP).
+   - **Photos keep their own shape.** The showcase carousel shows photos at their natural aspect ratio — 16:9 seed photos are 1280×720, but portrait, square or panorama uploads render as-is, never cropped. Supplying matching `width`/`height` lets the slide reserve that ratio before the image loads; never put wrong dimensions (omit instead and the media sizes itself on load).
 3. Write the diary story as ordinary Markdown below the frontmatter. It opens immediately after the cover on `/gallery/<slug>/`.
 4. Upload the exported images to your R2 bucket under a matching prefix and reference their public URLs.
 
@@ -99,57 +126,51 @@ Also available as `npm run generate:frontmatter -- <image-dir> <r2-base-url>`.
 - Diary bodies are rendered with `render(entry)` from `astro:content` (`entry.render()` no longer exists).
 - The schema imports `z` from `astro/zod` (Zod 4); `z.url()` replaces the deprecated `z.string().url()`.
 
-## How the homepage reel behaves
+## How the homepage grid behaves
 
-- **Live mode:** boots only when WebGL exists and `prefers-reduced-motion` is not `reduce`. A paper loader with a percentage bar tracks cover-texture preloading (each cover has a 7 s timeout, then falls back to branded gradient artwork with the gallery title). Then the Three.js scene fades in over a **neo-Swiss gradient backdrop** (diagonal split + warm washes, token-driven for light and dark; the WebGL canvas is transparent so the photos themselves stay unfiltered).
-- **Cards & rows:** 27 galleries; desktop renders **3 auto-moving curved rows** of 9 cards sized for ~4–5 cards across (`cardW ≈ min(27% of visible width, vertically capped so 3 rows fit between chrome and HUD)`, 16:9), each card bent in depth by the Three.js vertex shader (`world.z += world.x² · uCurve`) with a **soft rounded-SDF shadow plane** underneath and a smooth **edge fade** near the row/viewport edges (cards + shadow dissolve and re-enter from the opposite side at alpha 0 — no hard pop). Rows 0 and 2 drift **left → right**, row 1 drifts **right → left**, wrapping forever; speed is brisk (~92 px/s desktop, converted to slots/sec). **Phones (≤720px)** render a **single vertical column** of all 27 larger cards, drifting upward (~78 px/s, curved along y) for room. **Portrait tablets (iPad mini/Air/Pro and similar)** keep the 3 horizontal rows but use bigger cards (42% of visible width) with a compact row spacing (row centres 1.5× card height, ~half a card height between rows) centred between the brand stack and the HUD, so tall iPad viewports have neither huge top/bottom voids nor overly wide gaps between rows. A single decorative **sun seal + Dawnpedia + photo diaries** mark sits fixed top-centre, with "Select a cover — open its diary" directly **below** it; soft paper fades behind the top stack and bottom HUD keep them readable over any photo. A 44px **light/dark theme toggle** sits in the homepage's bottom HUD next to the right arrow while live (matching HUD buttons; fits down to 320px), and is fixed top-right on gallery pages and static/reduced-motion fallback, aligned to the content container's right edge and vertically centred with the gallery nav row.
-- **Motion pause (WCAG 2.2.2):** the marquee pauses while hovering a cover (`onHover` hit test), while keyboard focus is anywhere inside the reel (`focusin`/`focusout`), and via the 44px **Pause/Play** HUD button (`aria-pressed`, dynamic label). Reduced motion never boots the WebGL scene and shows the static fallback. Returning from a gallery resumes motion.
-- **Infinite + controls:**
-  - Hovering a cover lifts/scales it and shows a pointer cursor; clicks select it, taps work on touch; no drag/wheel scrolling or heavy spring — the rows drift themselves.
-  - HUD bottom bar (true `1fr auto 1fr` grid so the info block sits at exact viewport centre): left Pause/Play + Prev, centred active gallery title + `NN / 27 · location · date · frames` in a **fixed-width info block** (`clamp(17rem, 34vw, 30rem)`; on phones `auto minmax(0, 1fr) auto` fills the fixed space between equal button groups), right Next + the theme toggle. Long titles/locations truncate with ellipsis instead of resizing the centre column, so the HUD never shifts as projects change. **No Open gallery button on the homepage** — clicking a cover, `Enter`, or Prev/Next + Enter opens the gallery. Prev/Next (or arrow keys) select a project and `ensureVisible()` centres it in its row while motion is paused; hover silently updates the HUD title. A polite live region announces keyboard/HUD selections (not auto drift or hover).
-  - Keyboard on the focused stage (focus pauses motion): `←/↑` previous, `→/↓` next, `Home`/`End` first/last, `Enter` opens the active gallery page with the shader zoom.
-- **Seamless ClientRouter flow + persisted reel (no loading):** Astro's `<ClientRouter />` swaps homepage and gallery pages without a full reload. The live `.reel` host (`transition:persist="home-reel"`) stays mounted (hidden + paused) behind the gallery and is moved straight back on return — covers/textures/WebGL context are never re-created and **no loader appears**.
-  - **Forward:** click / Enter / Open gallery plays the **reference shader morph** on the live WebGL reel — the selected card's four corners pull to the viewport corners with a 0.05s stagger over 0.8s while curvature flattens and siblings fade — then navigates **straight to `/gallery/<slug>/`** (prefetched HTML) where the cover settles in with the info/cue rising. No preview overlay exists.
-  - **Reverse:** back links let ClientRouter return to the homepage while the scene is still expanded, then `scene.collapse()` plays the **real reference reverse morph** on that persisted scene — corners tween back, curvature returns, sibling cards fade in — instantly, with the same gallery still active. Browser back/forward behaves identically via population state. Direct gallery visits fall back to a normal load that re-centres the reel via the stored return slug.
-- **Static / fallback mode** (no JS, reduced motion, no WebGL, boot failure, or WebGL context loss): a server-rendered snap reel of all 27 real cards (16:9 covers, title + tag, `01`…`27` badge) linking to each gallery page — horizontal on desktop/landscape, a vertical full-width stack on portrait phones. Never auto-moves. With JS active the same cover-zoom transition plays; reduced motion navigates instantly. Nothing loads from Three.js/GSAP in this mode.
-- **Loader:** only shown while the scene boots; boot has a 15 s timeout and failure leaves the static reel in place.
-
-## Why horizontal (and what stays vertical)
-
-For a full-page gallery like the reference, **horizontal is the right outer axis**:
-
-- A row of cards is a film reel — cards wrap left↔right naturally forever; an infinite *vertical* loop reads like a broken social feed with no sense of progress.
-- A 16:9 screen shows 3 cards at once instead of 1–2, and the x² depth curve is natural horizontally (cards recede left/right).
-- A normal vertical mouse wheel still drives it (Observer maps `deltaY` → horizontal scroll), touch swipe matches the OS gallery gesture, and `overscroll-behavior-x: contain` + drag thresholds keep browser back-swipe/scroll from fighting it.
-- The model flows naturally: **curved multi-row cover marquee → full-screen cover with the gallery info and scroll cue → horizontal frame showcase → vertical diary story → colophon** on `/gallery/<slug>/`. Vertical is reserved for reading.
+- **Static baseline (SSR):** `ReelGrid.astro` renders the 27 covers as real `<a class="reel-card" href="/gallery/<slug>/">` cards inside a normal responsive CSS grid (16:9, title + tag over a bottom ink gradient), in reading order. Without JS, or with `prefers-reduced-motion: reduce`, this is all that runs: no loader, no HUD, no plane, normal page scrolling, native links (ClientRouter still swaps gallery pages client-side, without any grid motion).
+- **Preload bar:** with JS and motion allowed, `reel.ts` hides the static grid (`.is-booting`) and preloads the 27 cover images. The preload bar (three skeleton cards + progress bar + `%`) only appears if loading is still pending after **120ms**, so cached visits go straight to the grid with no flash. Progress is settled/total; a 12s safety timeout reveals the grid even if a cover stalls. On completion `.reel.is-live` is set.
+- **The plane (`grid-scene.ts`):** tiles are desktop **500 × 281.25** (16:9, gap 80) or narrow (≤768px) **260 × 146.25** (gap 24). A torus of `cols × rows` slots is sized from the viewport (e.g. 6×5 = 30 slots at 1440×1000, 4×7 = 28 at 390×844); slot `i` shows gallery `i % 27` and any extra slots are `aria-hidden` clones so all 27 covers exist on the plane. Each tile's `translate3d` is `mod(col·stepX + offsetX + tileW, planeW) − tileW` (same for y), so the plane wraps seamlessly in both axes and always covers the viewport (to within the gaps). `--tile-w`/`--tile-h` are set on `.reel`; the stage is `position: fixed; inset: 0; touch-action: none` and body scroll locks while live.
+- **Explore by hand:** drag with mouse/touch/pen (capture starts only after 6px, so a click still targets its card) with soft inertia on release; scroll/trackpad pans both axes 1:1 (ctrl+wheel is left to browser zoom); the motion eases toward its target at 16% per frame in a rAF loop that only runs while needed. Drags beyond 6px never activate a card.
+- **Cards:** 16:9, radius `clamp(20px, 2.6vw, 40px)`, soft shadow, bottom ink gradient for the serif title (24px desktop live / 16px narrow) and `.meta` tag line showing the **location only** (the HUD carries the full `NN / 27 · location · date · frames` line). Hover adds a hairline inset outline and a deeper shadow (no per-card image lift). The active cover gets a 2px accent inset ring. Tiles fade in with an 18ms stagger. No auto-motion anywhere.
+- **Collection parallax (like the reference):** the effect is on the whole collection, not the hovered card — every cover image sits at 1.18× scale in a box oversized 20px per side and is shifted toward the viewport centre in proportion to its tile's distance from it (up to 60px horizontally / 44px vertically, same 120px full-span ratio as the demo, clamped at the edges so no card edge is ever exposed). As you drag or scroll, each tile's shift updates every frame and the photos glide together as one layer. Static/reduced-motion grids stay centred.
+- **Active cover + HUD:** the active tile (keyboard, Prev/Next, click, or the tile nearest the viewport centre once a pan settles) drives the HUD: a floating dark glass pill at the bottom centre — Prev (44px) | fixed-width info (`title` + `NN / 27 · tag`) | Next (44px) — with a polite live region announcing `Project N of 27: <title>. <tag>` on user changes. Hovering a tile silently updates the HUD title. No Pause button (nothing auto-moves) and no theme toggle (dark-only); the brand stack + hint ("Drag to explore — open a cover's diary") sit fixed top-centre over a top ink fade.
+- **Open a cover:** click/tap a card (or Enter/Space on the focused stage) → `playExpandTransition` zooms a clone of the cover from the card's rect (with its corner radius) to fullscreen over 560ms → `navigate('/gallery/<slug>/')`. A small pill of the brand/HUD fades out during the transition. Modifier-clicks keep native new-tab behaviour.
+- **Keyboard:** the live stage is the single tab stop (`role="region"`, `aria-roledescription="gallery grid"`, `aria-label="Dawnpedia gallery grid"`, described by the hint); card links are `tabindex="-1"` while live. `←/→/↑/↓` move the active tile one lattice step (wrapping cols/rows) and glide it to centre; `Home`/`End` jump to cover 01/27; `Enter`/`Space` opens it. Tab order: skip link → grid stage → Prev → Next.
+- **Seamless ClientRouter flow + persisted grid:** Astro's `<ClientRouter />` swaps homepage and gallery pages without a full reload. The live `.reel` host (`transition:persist="home-reel"`) stays mounted (hidden + loop paused) behind the gallery and moves straight back on return — offsets, active cover and loaded images are never re-created and **no loader or glow appears**. **Return zoom (gallery → home):** clicking the nav back link, colophon "All galleries" or browser Back plays the reverse of the opening zoom — a fullscreen clone of the cover shrinks into its active grid tile (same 560ms ease, ending at the tile's corner radius) while the brand/HUD stay hidden and fade in once it lands; the grid accepts pointer input again when it settles. If the returned tile is off-screen it falls back to a soft grid fade, and reduced motion returns instantly. A fresh homepage load after a direct gallery visit re-centres on that gallery via the stored return slug; gallery HTML is prefetched after 900ms. Direct gallery visits have an empty placeholder and their back links do a full `location.assign('/')`.
+- **Sizes:** the grid is dark-only (no light palette, no toggle). Tile geometry is computed in JS from the viewport; everything visual uses the design-system tokens.
 
 ## How the detail page behaves
 
-- **Cover first, with gallery info bottom-left:** the first screen is the full-bleed, edge-to-edge cover photograph (`object-fit: cover`, unfiltered) filling `100dvh` with no backdrop copy or background-colour margins. A **minimal vignette** darkens just the bottom-left corner so the gallery info — small uppercase `date · location · N frames` meta in peach above the serif `<h1>` title in warm white — stays readable over any photograph. While the cover loads, the full-screen stage shimmers as a skeleton. A 44px **"Scroll ↓"** pill sits bottom-centre (bobbing gently; still under reduced motion). **The whole cover is clickable** — tapping/clicking anywhere on it (or the cue) scrolls smoothly straight to the diary; the diary itself follows immediately.
+- **Cover first, with gallery info bottom-left:** the first screen is the full-bleed, edge-to-edge cover photograph (`object-fit: cover`, unfiltered) filling `100dvh` with no backdrop copy or background-colour margins. A **minimal vignette** darkens just the bottom-left corner so the gallery info — small uppercase `date · location · N frames` meta in peach above the serif `<h1>` title in warm white — stays readable over any photograph. While the cover loads, the full-screen stage shimmers as a dark skeleton. A 44px **"Scroll ↓"** pill sits bottom-centre (bobbing gently; still under reduced motion). **The whole cover is clickable** — tapping/clicking anywhere on it (or the cue) scrolls smoothly straight to The frames; the story follows the frames.
 - **Navigation is always there:** a comfortable-padded (~75px) fixed nav (← All galleries + compact gallery title) is **immediately usable over the cover**, transparent with light text; once the cover has been scrolled away it transitions to the solid blurred-paper bar with ink text. There is no separate header block — the info lives on the cover. Scrolling back to the top turns it transparent again. Reduced motion switches instantly; without JS it is a plain static top bar.
 - **Entering animation:** with JS and motion allowed, the cover settles in and the info/cue rise on load; scrolling down reveals each block once as it enters the viewport — showcase head → photo track → controls → progress bar (staggered fade + 32px rise), then the story column, then the colophon content. Reduced motion (or no JS) shows everything immediately.
 - Order: cover hero (info + vignette + scroll cue) → **The frames** showcase first (small heading + `Swipe or use ← →` hint + cover-first horizontal carousel) → **The story** diary column below a top rule → **colophon** (sun seal, "Dawnpedia · photo diaries", title/location/date/frames meta, a short note, 44px "All galleries" + "Back to top" pills, generous bottom padding) so the page closes gently instead of stopping abruptly. In-page jumps (cover click, cue, "Back to top") use a **weighted scroll** — a short held beat (~150ms) then a long ease-in-out (950ms–1.75s depending on distance) with real weight; cancelled by wheel/touch/keys. Reduced motion jumps instantly.
-- Photo carousel: **slide 01 is the cover**, followed by every gallery photo at its natural ratio (`min(86vw, 66vh×w/h)` boxes; seed 1280×720 → 1173×660 at 1440×1000; 335×189 on a 390px phone; gallery with 12 photos → `01 / 13`). No caption paragraphs under photos — just a dark `01` index pill on the image; captions live in the lightbox. Hover lift/zoom; 44px Prev/Next arrows, live counter and thin progress bar; swipe or `←/→/Home/End`; long jumps instant; clicking a photo opens the shared lightbox (no project link), starting with the cover.
+- Photo carousel: **slide 01 is the cover**, followed by every gallery photo at its natural ratio (`min(86vw, 66vh×w/h)` boxes; seed 1280×720 → 1173×660 at 1440×1000; 335×189 on a 390px phone; gallery with 12 photos → `01 / 13`). Every photo shows a **visible serif caption directly under the frame**, prefixed by position — **`Cover - <gallery title>`** on slide 01, then **`Frame 01 - <caption>`**, `Frame 02 - …` (numbered over the gallery's own frames; `caption` falls back to `alt`, and a missing caption shows just the prefix). There is no index badge overlay on the photos — the caption prefix and the `NN / 13` counter carry the position. The **snapped slide's caption is emphasised** (`--ink-soft`) while the other (peeking) captions sit in a subtler `--muted`; both pass AA, and the emphasis follows buttons, arrow keys, swipes and resize via the carousel's `onChange`. All seed galleries carry descriptive captions; a source caption that still starts with `Frame NN — …` (or `Cover - …`) has that leading prefix stripped before the slide's own prefix is added, so labels never double up. The shared lightbox shows the same prefixed caption. Hover lift/zoom; 44px Prev/Next arrows, live counter and thin progress bar; swipe or `←/→/Home/End`; long jumps instant; clicking a photo opens the shared lightbox (no project link), starting with the cover.
 - Story: `65ch` column below a top rule — `<h2>The story</h2>`, Markdown diary with drop cap.
-- Lightbox fixes: clicking the outer edge of a hover-scaled Prev/Next arrow no longer closes the viewer (only clicks outside the lightbox content do), and nav taps are debounced so one touch tap advances exactly one photo.
+- Lightbox: native `<dialog>`, dark backdrop with blur, close/prev/next 44px buttons, caption + counter, `←/→`/Escape, focus wrap + restore; only clicks outside `.lightbox-inner` close it.
+- The whole detail page uses the dark palette (no toggle).
 
 ## Loading skeletons
 
-Images that are still downloading never leave empty gaps: the homepage loader shows three shimmering skeleton cards while cover textures load; the cover hero, fallback covers, showcase photos, and the shared lightbox image (light shimmer on paper, dark shimmer on dark surfaces) show skeleton placeholders until each photo arrives, then fade the image in. Failed images fall back to a flat tone. Skeletons are visual only, keep the image's `alt` in the accessibility tree, and stop animating under `prefers-reduced-motion: reduce` (static tone instead).
+While a document is on its first load, an ember halo glows around the viewport edges (`html.page-loading`, set before first paint): on the homepage it stays up while the preload bar is working; on gallery pages it disappears once the page's images have loaded. It fades out on completion, never appears on client-side navigations, is static under reduced motion, and is absent with JS disabled.
+
+Images that are still downloading never leave empty gaps: the homepage preload bar shows three shimmering skeleton cards (`%` meter) while uncached covers load; the cover hero, homepage grid/static cards, showcase photos, and the shared lightbox image show dark skeleton placeholders until each photo arrives, then fade the image in. Skeletons are visual only, keep the image's `alt` in the accessibility tree, and stop animating under `prefers-reduced-motion: reduce` (static tone instead).
 
 ## Accessibility notes (WCAG 2.2 AA baseline)
 
 The full policy lives in [`AGENTS.md`](./AGENTS.md#accessibility--wcag-compliance-wcag-22-aa). Highlights:
 
-- **No auto-moving content anywhere** — the reel and carousels only move on user input, so WCAG 2.2.2 Pause/Stop/Hide is not triggered; there is no pause button.
-- **Light & dark mode:** default follows the system `prefers-color-scheme` (or a saved `localStorage` choice), with a 44px theme toggle (in the live homepage HUD; fixed top-right on gallery pages and fallbacks) and palette tokens for warm dark paper; no flash on load, the WebGL reel background follows the theme live, and toggling flips all colours atomically (transitions are suppressed for the flip so nav/text/background never show halfway colours). Text/token contrast stays WCAG AA in both themes (cover hero/lightbox remain intentionally dark).
-- **Reduced motion:** `prefers-reduced-motion: reduce` skips Three.js/GSAP entirely — static snap reel of 27 real links, no auto-motion; ClientRouter still swaps pages client-side but cover shader/entrance animations, weighted scroll and cue bob are skipped (instant, no `from-home` class); skeleton shimmer, lightbox and carousel animations are off.
-- **No WebGL / context loss:** same static reel with links that navigate straight to `/gallery/<slug>/`. **No JS:** server-rendered links navigate straight to `/gallery/<slug>/`.
-- **Keyboard:** skip link first; live reel exposes a focusable carousel region (`←/→/Home/End/Enter`) plus 44px Pause/Prev/Next and the HUD theme toggle; gallery pages then reach the top-right theme toggle, nav back link, cover cue, showcase Prev/Next arrows, showcase photo buttons (with `←/→/Home/End`), colophon links and shared lightbox; the gallery nav back link is available immediately (never inert), as are the cover cue, showcase Prev/Next arrows, showcase photo buttons (with `←/→/Home/End`), colophon links and shared lightbox; the lightbox wraps Tab (Close → Prev → link → Next → Close) and restores focus. On portrait phones the reel responds to up/down swipes (and the HUD buttons/keys still work).
-- **Contrast:** paper ink 15.3:1 / muted ≥ 5.3:1; cover info sits on a bottom-left ink vignette (≥ 8:1 title, ≥ 5:1 peach meta over a worst-case white cover); showcase index badges ≥ 5:1; lightbox controls/caption 8:1+; controls/focus rings ≥ 3:1.
-- **Targets:** every control (HUD buttons, Open gallery, cover scroll cue, back link, lightbox controls, carousel buttons, colophon pills) is ≥ 44×44 CSS px; canvas uses `touch-action: none`; falls back to `touch-action: manipulation` on controls.
-- **Semantics:** `<h1>` per page (visually hidden on the homepage; visible on the cover hero for gallery pages), gallery page heading order `h1 → h2 The frames → h2 The story`, labelled carousel region, live status for active project (`Project N of 27: title. tag`) and counters, decorative canvas `aria-hidden`, brand mark a labelled `role="img"` with no controls, labelled "Open photo: …" showcase buttons.
+- **Nothing auto-moves** — the homepage grid only moves on drag / wheel / touch / keyboard / HUD, and gallery carousels only move on user input, so WCAG 2.2.2 is satisfied without a Pause control.
+- **Dark-only:** a single dark ink palette (no theme toggle, no `prefers-color-scheme` branch); tokens keep text at AA contrast (body ink 15.3:1, muted ≥ 5.3:1, card tags ≥ 5:1 over the bottom ink gradient even on a white photo).
+- **Reduced motion:** `prefers-reduced-motion: reduce` skips the 2D plane entirely — static responsive grid of 27 real links, no loader/HUD, normal page scroll; gallery cover settle/rise, scroll reveals, weighted scroll, cue bob, shimmer and carousel smooth-scroll are all off.
+- **No JS:** the same static grid of 27 real links navigates straight to `/gallery/<slug>/`.
+- **Keyboard:** skip link first; live homepage = focusable grid region (`←/→/↑/↓` move the active tile, `Home`/`End`, `Enter`/`Space` opens) → 44px Prev → 44px Next; static/reduced grid = 27 ordinary tab stops. Gallery pages: back link (available immediately, nav never inert), cover cue, showcase photo buttons (with `←/→/Home/End`), Prev/Next arrows, colophon links, and the lightbox (Tab wraps Close → Prev → link → Next → Close, focus restored on close).
+- **Pointer/touch:** drag pans with mouse, touch or pen (6px threshold so taps never get swallowed), wheel/trackpad pans both axes, taps open covers; canvas-free DOM cards remain real links for assistive tech.
+- **Contrast:** grid card text over the bottom ink gradient, HUD pill over any tile, cover info over the bottom-left vignette; showcase captions 8.4:1 active / ≥ 5.3:1 inactive; controls/focus rings ≥ 3:1.
+- **Targets:** every control (HUD Prev/Next, cover scroll cue, nav back link, lightbox controls, carousel buttons, colophon pills, skip link) is ≥ 44×44 CSS px; the live grid stage uses `touch-action: none`, controls use `touch-action: manipulation`.
+- **Semantics:** `<h1>` per page (visually hidden on the homepage; visible on the cover hero for gallery pages), gallery page heading order `h1 → h2 The frames → h2 The story`, labelled grid/carousel regions, live status for the active project (`Project N of 27: title. tag`) and counters, brand mark a labelled `role="img"` with no controls, labelled "Open photo: …" showcase buttons, `<figure>/<figcaption>` on showcase slides.
 
 ## Replacing the seed galleries
 
-All twenty-seven Markdown files in `src/content/galleries/` are placeholder seed content (27 = 3 rows × 9 on desktop) — delete them and add your own (the marquee distributes however many galleries exist across 3 rows / 1 phone row). Setting `site` in `astro.config.mjs` to your real domain is recommended before deploying so canonical/OG metadata is correct.
+All twenty-seven Markdown files in `src/content/galleries/` are placeholder seed content (27 covers fill the 2D grid nicely; the lattice works with any count, repeating covers when there are fewer than the slots). Delete them and add your own. Setting `site` in `astro.config.mjs` to your real domain is recommended before deploying so canonical/OG metadata is correct.

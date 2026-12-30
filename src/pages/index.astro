@@ -2,24 +2,21 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InfiniteReel from '../components/InfiniteReel.astro';
+import { formatGalleryDate, frameCount, galleryTag } from '../lib/format';
+import type { ReelGallery } from '../lib/types';
 
 const galleries = (await getCollection('galleries')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
-
-const reelGalleries = galleries.map((gallery) => {
+const reelGalleries: ReelGallery[] = galleries.map((gallery) => {
   const { title, date, location, coverImage, photos } = gallery.data;
-  const tag = [location, dateFormatter.format(date), `${photos.length} frames`].filter(Boolean).join(' · ');
+  const tag = galleryTag([location, formatGalleryDate(date).label, frameCount(photos.length)]);
   return {
     id: gallery.id,
     title,
     tag,
+    location,
     coverImage,
   };
 });
@@ -60,7 +57,7 @@ const reelGalleries = galleries.map((gallery) => {
   }
 
   .empty__box {
-    max-width: 46ch;
+    max-width: var(--measure-narrow);
     padding: var(--space-32);
     border: 1px dashed var(--line);
     border-radius: var(--radius-lg);

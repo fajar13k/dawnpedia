@@ -8,52 +8,52 @@ photos:
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 1"
-    caption: "Frame 01 — Wayanad, Kerala."
+    caption: "The road to the plantation, half river by morning."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-02/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 2"
-    caption: "Frame 02 — Wayanad, Kerala."
+    caption: "Hills vanishing into cloud and reappearing further away."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-03/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 3"
-    caption: "Frame 03 — Wayanad, Kerala."
+    caption: "Rain on the cardamom leaves."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-04/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 4"
-    caption: "Frame 04 — Wayanad, Kerala."
+    caption: "A tea shop at the roadside, steam on the glass."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-05/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 5"
-    caption: "Frame 05 — Wayanad, Kerala."
+    caption: "Leaves lacquered by a morning of drizzle."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-06/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 6"
-    caption: "Frame 06 — Wayanad, Kerala."
+    caption: "The plantation track shining after rain."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-07/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 7"
-    caption: "Frame 07 — Wayanad, Kerala."
+    caption: "A woman pouring coffee as the shower passes."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-08/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 8"
-    caption: "Frame 08 — Wayanad, Kerala."
+    caption: "Mist sitting low over the paddy."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-09/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 9"
-    caption: "Frame 09 — Wayanad, Kerala."
+    caption: "Water dripping from the roof's edge in a steady line."
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-10/1280/720"
     width: 1280
     height: 720
     alt: "Field note from rain on the wayanad road — frame 10"
-    caption: "Frame 10 — Wayanad, Kerala."
+    caption: "The last shower thinning to a bright drizzle."
 ---
 
 We had come for the sunshine, but the monsoon arrived early and decided to stay. The road to the plantation was half river, and the hills disappeared into cloud every few minutes, only to reappear further away than before.

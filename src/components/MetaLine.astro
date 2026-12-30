@@ -1,0 +1,33 @@
+---
+/**
+ * One meta line with the house separator handled once: "date · location · N
+ * frames". Parts may be plain strings or `{ text, datetime }` to render a
+ * `<time>` element. Empty parts are skipped.
+ */
+interface MetaPart {
+  text: string;
+  datetime?: string;
+}
+
+interface Props {
+  parts: Array<string | MetaPart | false | null | undefined>;
+  class?: string;
+}
+
+const { parts, class: className } = Astro.props;
+const items = parts.filter((part): part is string | MetaPart => Boolean(part));
+---
+
+<p class:list={[className]}>
+  {
+    items.map((part, index) => {
+      const item: MetaPart = typeof part === 'string' ? { text: part } : part;
+      return (
+        <>
+          {index > 0 && <span aria-hidden="true"> · </span>}
+          {item.datetime ? <time datetime={item.datetime}>{item.text}</time> : <span>{item.text}</span>}
+        </>
+      );
+    })
+  }
+</p>

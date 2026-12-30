@@ -1,0 +1,24 @@
+---
+/**
+ * Shared icon set. Text arrows/close render as glyph spans (they inherit the
+ * surrounding font); every icon is decorative (`aria-hidden`) — the control
+ * around it carries the label.
+ */
+type IconName = 'arrow-left' | 'arrow-right' | 'arrow-up' | 'arrow-down' | 'close';
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const GLYPHS: Record<IconName, string> = {
+  'arrow-left': '←',
+  'arrow-right': '→',
+  'arrow-up': '↑',
+  'arrow-down': '↓',
+  close: '×',
+};
+---
+
+<span class:list={['icon', className]} aria-hidden="true">{GLYPHS[name]}</span>

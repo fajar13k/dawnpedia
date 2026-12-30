@@ -1,12 +1,17 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+---
+
 <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
   <div class="lightbox-inner">
-    <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Close photo viewer">
-      <span aria-hidden="true">×</span>
-    </button>
+    <Button class="lightbox-close" variant="viewer" shape="round" lift data-lightbox-close aria-label="Close photo viewer">
+      <Icon name="close" />
+    </Button>
 
-    <button type="button" class="lightbox-btn lightbox-nav" data-lightbox-prev aria-label="Previous photo">
-      <span aria-hidden="true">←</span>
-    </button>
+    <Button variant="viewer" shape="round" lift data-lightbox-prev aria-label="Previous photo">
+      <Icon name="arrow-left" />
+    </Button>
 
     <figure class="lightbox-figure">
       <div class="lightbox-frame" data-skeleton-media data-skeleton-dark>
@@ -14,17 +19,17 @@
       </div>
       <figcaption class="lightbox-caption" aria-live="polite">
         <span data-lightbox-caption hidden></span>
-        <span class="lightbox-counter" data-lightbox-counter></span>
+        <span class="meta lightbox-counter" data-lightbox-counter></span>
       </figcaption>
-      <a class="lightbox-link" data-lightbox-link hidden>
+      <Button as="a" variant="viewer" class="lightbox-link" data-lightbox-link hidden>
         <span>Open project</span>
-        <span aria-hidden="true">→</span>
-      </a>
+        <Icon name="arrow-right" />
+      </Button>
     </figure>
 
-    <button type="button" class="lightbox-btn lightbox-nav" data-lightbox-next aria-label="Next photo">
-      <span aria-hidden="true">→</span>
-    </button>
+    <Button variant="viewer" shape="round" lift data-lightbox-next aria-label="Next photo">
+      <Icon name="arrow-right" />
+    </Button>
   </div>
 </dialog>
 
@@ -32,7 +37,8 @@
   /* ----------------------------------------------------------------
      Shared full-screen photo lightbox (native <dialog>)
      Used by the gallery page photo showcase (PhotoShowcase).
-     Controlled by scripts/lightbox.ts.
+     Controlled by scripts/lightbox.ts. Controls are the shared
+     `.btn .btn--viewer` primitive.
      ---------------------------------------------------------------- */
   .lightbox {
     width: fit-content;
@@ -44,7 +50,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #f4efe6;
+    color: var(--on-photo);
     overflow: visible;
   }
 
@@ -62,7 +68,7 @@
   .lightbox-inner {
     position: relative;
     display: grid;
-    grid-template-columns: var(--space-44) minmax(0, 1fr) var(--space-44);
+    grid-template-columns: var(--control-size) minmax(0, 1fr) var(--control-size);
     align-items: center;
     gap: clamp(var(--space-6), 1.2vw, var(--space-16));
   }
@@ -82,9 +88,9 @@
     justify-content: center;
     width: 100%;
     min-width: 0;
-    border-radius: var(--space-10);
+    border-radius: var(--radius-photo);
     overflow: hidden;
-    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9);
+    box-shadow: var(--shadow-float);
   }
 
   /* While the next photo downloads, hold a dark skeleton box open. */
@@ -101,8 +107,8 @@
     max-height: 76vh;
     margin-inline: auto;
     object-fit: contain;
-    border-radius: var(--space-10);
-    background: #1f1b18;
+    border-radius: var(--radius-photo);
+    background: var(--viewer-surface);
   }
 
   .lightbox-img:not([src]),
@@ -120,7 +126,7 @@
     padding-inline: var(--space-4);
     font-size: var(--text-14);
     line-height: 1.45;
-    color: #eadfd1;
+    color: var(--on-photo-soft);
   }
 
   .lightbox-caption [data-lightbox-caption][hidden] {
@@ -130,81 +136,17 @@
   .lightbox-counter {
     flex: none;
     margin-left: auto;
-    font-size: var(--text-12);
-    font-weight: 650;
+    color: var(--on-photo-muted);
     letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #b7a999;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
   }
 
   .lightbox-link {
     align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
     gap: var(--space-8);
-    min-height: var(--space-44);
-    min-width: var(--space-44);
     margin-top: var(--space-2);
     padding: var(--space-6) var(--space-16);
-    border: 1px solid rgb(244 239 230 / 0.45);
-    border-radius: var(--space-1000);
-    background: #1f1b18;
-    color: #f4efe6;
-    font-family: var(--font-body);
-    font-size: var(--text-14);
-    font-weight: 600;
-    line-height: 1.2;
     letter-spacing: 0.02em;
-    text-decoration: none;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  .lightbox-link:hover {
-    background: var(--accent-ink);
-    border-color: #e58a4b;
-  }
-
-  .lightbox-link:focus-visible {
-    outline: 2px solid #f4efe6;
-    outline-offset: var(--space-4);
-  }
-
-  .lightbox-link[hidden] {
-    display: none;
-  }
-
-  .lightbox-btn {
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-44);
-    height: var(--space-44);
-    padding: 0;
-    border: 1px solid rgb(244 239 230 / 0.22);
-    border-radius: 50%;
-    background: rgb(31 27 24 / 0.82);
-    color: #f4efe6;
-    font-family: var(--font-body);
-    font-size: var(--text-20);
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.2s var(--ease-out);
-  }
-
-  .lightbox-btn:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    transform: scale(1.06);
-  }
-
-  .lightbox-btn:focus-visible {
-    outline: 2px solid #f4efe6;
-    outline-offset: var(--space-4);
   }
 
   .lightbox-close {
@@ -212,9 +154,6 @@
     top: calc(var(--space-10) * -1);
     right: calc(var(--space-10) * -1);
     z-index: 2;
-    width: var(--space-44);
-    height: var(--space-44);
-    font-size: var(--text-20);
   }
 
   @keyframes lightbox-in {
@@ -240,7 +179,7 @@
   /* Keep every dialog control at ≥44×44px on small screens (WCAG 2.5.5) */
   @media (max-width: 640px) {
     .lightbox-inner {
-      grid-template-columns: var(--space-44) minmax(0, 1fr) var(--space-44);
+      grid-template-columns: var(--control-size) minmax(0, 1fr) var(--control-size);
       gap: var(--space-6);
     }
 
@@ -258,15 +197,6 @@
     .lightbox[open],
     .lightbox::backdrop {
       animation: none;
-    }
-
-    .lightbox-btn,
-    .lightbox-link {
-      transition: none;
-    }
-
-    .lightbox-btn:hover {
-      transform: none;
     }
   }
 </style>

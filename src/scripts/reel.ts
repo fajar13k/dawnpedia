@@ -1,45 +1,40 @@
 /**
- * Homepage reel controller (works with Astro ClientRouter).
+ * Homepage 2D grid controller (works with Astro ClientRouter).
  *
  * - The homepage `.reel` lives inside a persisted `.home-reel-host` so the live
- *   WebGL marquee scene stays mounted (paused + hidden) while a gallery page is
- *   open and resumes instantly on return — no reload, no loader.
- * - Three curved rows auto-drift (rows 1 & 3 left→right, row 2 right→left; one
- *   row on phones). Motion pauses on hover/focus and via the Pause button.
- * - Selecting a cover plays the reference shader morph (`scene.expand`) and
- *   navigates with Astro's client router; returning plays `scene.collapse()`.
+ *   grid stays mounted (paused + hidden) while a gallery page is open and
+ *   resumes at the same offset on return — no reload, no loader.
+ * - First load preloads the 27 cover images behind the preload bar (bar + % +
+ *   skeleton cards) so the plane appears with real photos. If the covers are
+ *   already in the browser cache the preload resolves immediately and the bar
+ *   is never shown.
+ * - No auto-motion: the grid only moves on drag / wheel / trackpad / touch /
+ *   keyboard / HUD Prev-Next. Activating a cover plays the fullscreen cover
+ *   zoom and navigates with Astro's client router to `/gallery/<slug>/`.
+ * - Reduced motion or no JS: the server-rendered static grid of 27 real links
+ *   stays as-is (normal page scroll, native navigation).
  */
 import { navigate } from 'astro:transitions/client';
-import {
-  consumeReturnGallery,
-  markFromHome,
-  playExpandTransition,
-  prefersReducedMotion,
-  supportsZoomAnimation,
-} from './page-transition';
-import type { ReelScene } from './reel-scene';
-
-interface ReelGallery {
-  id: string;
-  title: string;
-  tag: string;
-  coverImage: string;
-}
+import { consumeReturnGallery, markFromHome, playCollapseTransition, playExpandTransition } from './page-transition';
+import { createGridScene, type GridScene } from './grid-scene';
+import { pad2 } from '../lib/format';
+import { prefersReducedMotion } from './motion';
+import type { ReelGallery } from '../lib/types';
 
 interface ReelController {
   root: HTMLElement;
+  scene: GridScene | null;
   live: boolean;
-  scene: ReelScene | null;
+  booting: boolean;
   transitioning: boolean;
-  collapsing: boolean;
   activeIndex: number;
-  userPaused: boolean;
-  hoverPaused: boolean;
-  focusPaused: boolean;
-  pauseBtn: HTMLButtonElement | null;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
+/** Wait this long before showing the preload bar: cached covers never flash it. */
+const LOADER_DELAY = 120;
+/** Give up waiting for slow/broken covers and reveal the grid anyway. */
+const PRELOAD_TIMEOUT = 12000;
+
 const controllers = new Map<HTMLElement, ReelController>();
 
 function parseGalleries(raw: string | null | undefined): ReelGallery[] {
@@ -52,102 +47,78 @@ function parseGalleries(raw: string | null | undefined): ReelGallery[] {
   }
 }
 
-function hasWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(
-      window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')),
-    );
-  } catch {
-    return false;
-  }
-}
-
-function syncMotion(controller: ReelController): void {
-  const paused = controller.userPaused || controller.hoverPaused || controller.focusPaused;
-  controller.scene?.setAutoPaused(paused);
-  controller.root.dataset.motion = paused ? 'paused' : 'playing';
-  if (controller.pauseBtn) {
-    controller.pauseBtn.setAttribute('aria-pressed', String(controller.userPaused));
-    const label = controller.userPaused ? 'Play auto-scroll' : 'Pause auto-scroll';
-    controller.pauseBtn.setAttribute('aria-label', label);
-    controller.pauseBtn.setAttribute('title', label);
-  }
-}
-
-/* The single theme toggle lives fixed top-right on gallery pages; while the
-   live homepage HUD is on screen it is moved into the HUD slot next to Next
-   (and put back for static/reduced-motion/fallback states). Moving the node
-   keeps the click handler bound by BaseLayout. */
-function mountToggleInHud(controller: ReelController): void {
-  const slot = controller.root.querySelector<HTMLElement>('[data-reel-toggle-slot]');
-  const fixed = document.querySelector<HTMLButtonElement>('body > .theme-toggle[data-theme-toggle]');
-  if (slot && fixed) slot.replaceChildren(fixed);
-}
-
-function restoreToggleFromHud(controller: ReelController): void {
-  const slot = controller.root.querySelector<HTMLElement>('[data-reel-toggle-slot]');
-  const mounted = slot?.querySelector<HTMLButtonElement>('.theme-toggle[data-theme-toggle]');
-  if (!slot || !mounted) return;
-  slot.replaceChildren();
-  document.body.append(mounted);
-}
-
 function leaveHome(controller: ReelController): void {
-  restoreToggleFromHud(controller);
   if (controller.live && controller.scene) controller.scene.pause();
+}
+
+/** Gallery → home: the cover clone shrinks back into its grid tile while the
+ *  brand/HUD stay hidden, then the grid chrome fades in. Falls back to a soft
+ *  grid fade if the returned tile is outside the viewport (or reduced motion). */
+async function playReturnTransition(controller: ReelController): Promise<void> {
+  const { root } = controller;
+  const tile = root.querySelector<HTMLElement>('.reel-tile.is-active');
+  const link = tile?.querySelector<HTMLAnchorElement>('a.reel-card') ?? null;
+  const img = link?.querySelector<HTMLImageElement>('.reel-card__img') ?? null;
+  const cover = img ? img.currentSrc || img.src : '';
+  if (!tile || !link || !cover || prefersReducedMotion()) {
+    root.classList.remove('is-returning');
+    return;
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rect = link.getBoundingClientRect();
+  const visible = rect.right > 8 && rect.bottom > 8 && rect.left < vw - 8 && rect.top < vh - 8;
+
+  if (!visible) {
+    root.classList.add('is-return-fade');
+    window.setTimeout(() => root.classList.remove('is-returning', 'is-return-fade'), 620);
+    return;
+  }
+
+  const radius = Number.parseFloat(getComputedStyle(link).borderTopLeftRadius) || 0;
+  tile.classList.add('is-arriving');
+  await playCollapseTransition(
+    cover,
+    { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+    560,
+    radius,
+  );
+  tile.classList.remove('is-arriving');
+  root.classList.remove('is-returning');
 }
 
 function enterHome(controller: ReelController): void {
   const { root } = controller;
-  if (!controller.live || !controller.scene) {
-    restoreToggleFromHud(controller);
-    root.classList.remove('is-transitioning');
+  /* Only a persisted live grid that we zoomed away from plays the return zoom. */
+  const returning = controller.live && root.classList.contains('is-transitioning');
+  root.classList.remove('is-transitioning');
+  controller.transitioning = false;
+  if (!controller.live || !controller.scene) return;
+  if (!returning) {
+    controller.scene.resume();
     return;
   }
-  mountToggleInHud(controller);
-  const scene = controller.scene;
-  controller.hoverPaused = false;
-  controller.focusPaused = false;
-  syncMotion(controller);
-  if (scene.isExpanded()) {
-    if (controller.collapsing) {
-      scene.resume();
-      return;
-    }
-    consumeReturnGallery();
-    controller.collapsing = true;
-    root.classList.add('is-transitioning');
-    scene.resume();
-    void scene.collapse().then(() => {
-      controller.collapsing = false;
-      controller.transitioning = false;
-      root.classList.remove('is-transitioning');
-    });
-  } else {
-    root.classList.remove('is-transitioning');
-    controller.transitioning = false;
-    scene.resume();
-  }
+  /* Keep the brand/HUD hidden from the very first style pass after the swap
+     (before any layout read) so they never flash visible before fading in. */
+  root.classList.add('is-returning');
+  consumeReturnGallery();
+  controller.scene.resume();
+  void playReturnTransition(controller);
 }
 
 /** Called on initial load and on Astro ClientRouter's `astro:page-load`. */
 export function bootReelPage(): void {
-  const roots = document.querySelectorAll<HTMLElement>('[data-reel]');
-  roots.forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((root) => {
     let controller = controllers.get(root);
     if (!controller) {
       controller = {
         root,
-        live: false,
         scene: null,
+        live: false,
+        booting: false,
         transitioning: false,
-        collapsing: false,
         activeIndex: 0,
-        userPaused: false,
-        hoverPaused: false,
-        focusPaused: false,
-        pauseBtn: root.querySelector<HTMLButtonElement>('[data-reel-pause]'),
       };
       controllers.set(root, controller);
       void initReel(root, controller);
@@ -165,31 +136,60 @@ export function bootReelPage(): void {
   });
 }
 
+/** Preload every cover through the browser cache, reporting 0–1 progress. */
+function preloadImages(urls: string[], onProgress: (progress: number) => void): Promise<void> {
+  return new Promise((resolve) => {
+    const total = urls.length;
+    if (total === 0) {
+      resolve();
+      return;
+    }
+    let settled = 0;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const tick = () => {
+      settled += 1;
+      onProgress(Math.min(1, settled / total));
+      if (settled >= total) finish();
+    };
+    const timer = window.setTimeout(finish, PRELOAD_TIMEOUT);
+    urls.forEach((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = tick;
+      img.onerror = tick;
+      img.src = url;
+    });
+  });
+}
+
 async function initReel(root: HTMLElement, controller: ReelController): Promise<void> {
   const dataEl = root.querySelector<HTMLScriptElement>('[data-reel-galleries]');
   const galleries = parseGalleries(dataEl?.textContent);
-  if (galleries.length === 0) return;
-
   const count = galleries.length;
+  if (count === 0) return;
 
-  const viewport = root.querySelector<HTMLElement>('[data-reel-viewport]');
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-reel-canvas]');
-  const prevBtn = root.querySelector<HTMLButtonElement>('[data-reel-prev]');
-  const nextBtn = root.querySelector<HTMLButtonElement>('[data-reel-next]');
+  const stage = root.querySelector<HTMLElement>('[data-reel-stage]');
+  const grid = root.querySelector<HTMLElement>('[data-reel-grid]');
   const titleEl = root.querySelector<HTMLElement>('[data-reel-title]');
   const tagEl = root.querySelector<HTMLElement>('[data-reel-tag]');
   const countEl = root.querySelector<HTMLElement>('[data-reel-count]');
   const statusEl = root.querySelector<HTMLElement>('[data-reel-status]');
   const loaderFill = root.querySelector<HTMLElement>('[data-reel-loader-fill]');
   const loaderPct = root.querySelector<HTMLElement>('[data-reel-loader-pct]');
+  const prevBtn = root.querySelector<HTMLButtonElement>('[data-reel-prev]');
+  const nextBtn = root.querySelector<HTMLButtonElement>('[data-reel-next]');
+  if (!stage || !grid) return;
 
-  if (!viewport || !canvas) return;
-
-  /* A fresh homepage load after a direct gallery visit reopens the reel on
-     that gallery (persisted returns already hold their selection). */
+  /* A fresh homepage load after a direct gallery visit reopens on that cover
+     (persisted returns already hold their selection). Consume once per boot. */
   const returnSlug = consumeReturnGallery();
   const returnIndex = returnSlug ? galleries.findIndex((gallery) => gallery.id === returnSlug) : -1;
-  if (returnIndex >= 0) controller.activeIndex = returnIndex;
 
   const goToUrl = (url: string) => {
     void navigate(url).catch(() => {
@@ -202,249 +202,122 @@ async function initReel(root: HTMLElement, controller: ReelController): Promise<
     const gallery = galleries[controller.activeIndex]!;
     if (titleEl) titleEl.textContent = gallery.title;
     if (tagEl) tagEl.textContent = gallery.tag;
-    if (countEl) countEl.textContent = `${pad(controller.activeIndex + 1)} / ${pad(count)}`;
+    if (countEl) countEl.textContent = `${pad2(controller.activeIndex + 1)} / ${pad2(count)}`;
     if (statusEl && announce) {
       statusEl.textContent = `Project ${controller.activeIndex + 1} of ${count}: ${gallery.title}. ${gallery.tag}`;
     }
   };
 
-  const openGallery = (index: number) => {
+  const openGallery = (index: number, link: HTMLAnchorElement) => {
+    if (controller.transitioning) return;
     const gallery = galleries[((index % count) + count) % count];
-    if (!gallery || controller.transitioning) return;
+    if (!gallery) return;
     const url = `/gallery/${gallery.id}/`;
-    if (!controller.live || !controller.scene || prefersReducedMotion()) {
+    if (!controller.live || prefersReducedMotion()) {
       markFromHome(gallery.id);
       goToUrl(url);
       return;
     }
     controller.transitioning = true;
     root.classList.add('is-transitioning');
-    void controller.scene.expand(((index % count) + count) % count).then(() => {
+    const rect = link.getBoundingClientRect();
+    const radius = Number.parseFloat(getComputedStyle(link).borderTopLeftRadius) || 0;
+    void playExpandTransition(
+      gallery.coverImage,
+      { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      560,
+      radius,
+    ).then(() => {
       markFromHome(gallery.id);
       goToUrl(url);
     });
   };
 
-  const stepActive = (delta: number) => {
-    const next = ((controller.activeIndex + delta) % count + count) % count;
-    updateHud(next, true);
-    controller.scene?.ensureVisible(next);
-  };
+  updateHud(0, false);
 
-  const openActive = () => {
-    updateHud(controller.activeIndex, true);
-    controller.scene?.ensureVisible(controller.activeIndex);
-    openGallery(controller.activeIndex);
-  };
+  /* Reduced motion: keep the static SSR grid of real links, HUD stays hidden. */
+  if (prefersReducedMotion()) return;
 
-  updateHud(controller.activeIndex, false);
+  /* ---- Enhance to the 2D plane: preload covers behind the preload bar ---- */
+  controller.booting = true;
+  root.classList.add('is-booting');
 
-  /* ---- HUD controls ---- */
-  let lastHudClick = 0;
-  const stepFromHud = (delta: number) => {
-    const now = performance.now();
-    if (now - lastHudClick < 120) return;
-    lastHudClick = now;
-    stepActive(delta);
-  };
-  prevBtn?.addEventListener('click', () => stepFromHud(-1));
-  nextBtn?.addEventListener('click', () => stepFromHud(1));
-  controller.pauseBtn?.addEventListener('click', () => {
-    controller.userPaused = !controller.userPaused;
-    syncMotion(controller);
-  });
+  const loaderTimer = window.setTimeout(() => {
+    if (!controller.booting) return;
+    root.classList.add('is-loading');
+  }, LOADER_DELAY);
 
-  /* Marquee pauses while a cover is hovered (scene reports card hover) and
-     whenever focus is anywhere inside the reel. The Pause button stays explicit. */
-  /* Pause on keyboard focus only: a mouse/touch click that merely lands focus
-     on the viewport or a HUD button must not leave the marquee stuck paused. */
-  root.addEventListener('focusin', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-    let keyboardFocus = false;
-    try {
-      keyboardFocus = target.matches(':focus-visible');
-    } catch {
-      keyboardFocus = true;
-    }
-    if (!keyboardFocus) return;
-    controller.focusPaused = true;
-    syncMotion(controller);
-  });
-  root.addEventListener('focusout', (event) => {
-    const next = event.relatedTarget;
-    if (next instanceof Node && root.contains(next)) return;
-    controller.focusPaused = false;
-    syncMotion(controller);
-  });
-  /* Any pointer press ends a keyboard-focus pause (hover still pauses over a
-     cover) so clicking empty paper/outside a card never leaves motion stuck. */
-  window.addEventListener(
-    'pointerdown',
-    () => {
-      if (!controller.focusPaused) return;
-      window.requestAnimationFrame(() => {
-        controller.focusPaused = false;
-        syncMotion(controller);
-      });
-    },
-    { capture: true, passive: true },
-  );
-  root.dataset.motion = 'playing';
-
-  viewport.addEventListener('keydown', (event) => {
-    if (!controller.live || !controller.scene) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      stepActive(-1);
-    } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      stepActive(1);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      updateHud(0, true);
-      controller.scene.ensureVisible(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      updateHud(count - 1, true);
-      controller.scene.ensureVisible(count - 1);
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      openActive();
-    }
-  });
-
-  /* Static fallback cards keep their DOM cover zoom when JS + motion are on;
-     otherwise the anchor is handled natively by the client router. */
-  const reducedAtLoad = prefersReducedMotion();
-  root.querySelectorAll<HTMLAnchorElement>('[data-reel-link]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      if (controller.live) return;
-      const index = Number(link.dataset.index);
-      const gallery = Number.isInteger(index) ? galleries[index] : undefined;
-      if (!gallery) return;
-      if (reducedAtLoad || controller.transitioning || !supportsZoomAnimation()) {
-        markFromHome(gallery.id);
-        return;
-      }
-      event.preventDefault();
-      const media = link.querySelector<HTMLElement>('.reel-fallback__media') ?? link;
-      const rect = media.getBoundingClientRect();
-      controller.transitioning = true;
-      void playExpandTransition(gallery.coverImage, {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      }).then(() => {
-        markFromHome(gallery.id);
-        goToUrl(`/gallery/${gallery.id}/`);
-      });
-    });
-  });
-
-  /* Warm the gallery pages so the router swap after the zoom is instant. */
-  window.setTimeout(() => {
-    galleries.forEach((gallery) => {
-      if (document.querySelector(`link[rel="prefetch"][href="/gallery/${gallery.id}/"]`)) return;
-      const link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = `/gallery/${gallery.id}/`;
-      document.head.append(link);
-    });
-  }, 900);
-
-  /* ---- Live scene boot ---- */
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion || !hasWebGL()) return;
-
-  let cancelled = false;
-  root.classList.add('is-loading');
-  if (loaderFill) loaderFill.style.width = '0%';
-  if (loaderPct) loaderPct.textContent = '0%';
-
-  const resetLoader = () => {
-    if (loaderFill) loaderFill.style.width = '0%';
-    if (loaderPct) loaderPct.textContent = '0%';
-  };
-
-  const bootTimer = window.setTimeout(() => {
-    if (controller.live) return;
-    cancelled = true;
-    root.classList.remove('is-loading');
-    resetLoader();
-  }, 15000);
-
-  const fallbackToStatic = () => {
-    window.clearTimeout(bootTimer);
-    root.classList.remove('is-live', 'is-loading');
-    controller.live = false;
-    restoreToggleFromHud(controller);
-    const oldScene = controller.scene;
-    controller.scene = null;
-    oldScene?.dispose();
-    resetLoader();
+  const setProgress = (progress: number) => {
+    const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100);
+    if (loaderFill) loaderFill.style.width = `${percent}%`;
+    if (loaderPct) loaderPct.textContent = `${percent}%`;
   };
 
   try {
-    const { createReelScene } = await import('./reel-scene');
-    const created = await createReelScene({
-      canvas,
-      covers: galleries.map((gallery) => gallery.coverImage),
-      labels: galleries.map((gallery) => gallery.title),
-      onProgress: (progress) => {
-        const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100);
-        if (loaderFill) loaderFill.style.width = `${percent}%`;
-        if (loaderPct) loaderPct.textContent = `${percent}%`;
-      },
+    await preloadImages(
+      galleries.map((gallery) => gallery.coverImage),
+      setProgress,
+    );
+    window.clearTimeout(loaderTimer);
+
+    const scene = createGridScene({
+      root,
+      stage,
+      grid,
+      galleries,
+      initialGallery: returnIndex >= 0 ? returnIndex : null,
+      onChange: (index, announce) => updateHud(index, announce),
+      onOpen: (index, link) => openGallery(index, link),
       onHover: (index) => {
-        controller.hoverPaused = index !== -1;
-        syncMotion(controller);
-        if (index !== -1) updateHud(index, false);
+        if (index >= 0) updateHud(index, false);
       },
-      onSelect: (index) => {
-        updateHud(index, false);
-        openGallery(index);
-      },
-      onContextLost: fallbackToStatic,
     });
-
-    window.clearTimeout(bootTimer);
-    if (cancelled) {
-      created.dispose();
-      root.classList.remove('is-loading');
-      resetLoader();
-      return;
-    }
-
-    controller.scene = created;
+    controller.scene = scene;
     controller.live = true;
-    root.classList.remove('is-loading');
+    controller.booting = false;
+    root.classList.remove('is-booting', 'is-loading');
     root.classList.add('is-live');
-    mountToggleInHud(controller);
-    const mobile = window.innerWidth <= 720;
-    root.dataset.layout = mobile ? 'single' : 'triple';
-    root.dataset.axis = mobile ? 'vertical' : 'horizontal';
-    updateHud(controller.activeIndex, false);
-    syncMotion(controller);
-    if (window.location.pathname !== '/') created.pause();
+    scene.start();
+
+    /* HUD Prev/Next step the active cover (debounced against ghost taps). */
+    let lastHudClick = 0;
+    const stepFromHud = (delta: number) => {
+      const now = performance.now();
+      if (now - lastHudClick < 120) return;
+      lastHudClick = now;
+      controller.scene?.selectGallery(controller.activeIndex + delta, { announce: true });
+    };
+    prevBtn?.addEventListener('click', () => stepFromHud(-1));
+    nextBtn?.addEventListener('click', () => stepFromHud(1));
+
+    /* Warm the gallery pages so the router swap after the zoom is instant. */
+    window.setTimeout(() => {
+      galleries.forEach((gallery) => {
+        if (document.querySelector(`link[rel="prefetch"][href="/gallery/${gallery.id}/"]`)) return;
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = `/gallery/${gallery.id}/`;
+        document.head.append(link);
+      });
+    }, 900);
+
+    if (window.location.pathname !== '/') scene.pause();
   } catch {
-    window.clearTimeout(bootTimer);
-    root.classList.remove('is-loading');
-    resetLoader();
+    window.clearTimeout(loaderTimer);
+    controller.booting = false;
+    root.classList.remove('is-booting', 'is-loading');
+    /* The static SSR grid of real links remains fully usable. */
   }
 }
 
-/* Pause the WebGL loop while a gallery page is being swapped in. */
+/* Pause the grid loop while a gallery page is being swapped in. */
 document.addEventListener('astro:before-swap', (event) => {
   const to = (event as Event & { to?: URL }).to;
   if (!to || to.pathname === '/') return;
   controllers.forEach((controller) => leaveHome(controller));
 });
 
-/* Start the reverse collapse immediately after the DOM swap (before delayed
-   page-load work) so the homecoming animation feels instant. */
+/* Resume / pause immediately after the DOM swap (before delayed page-load work). */
 document.addEventListener('astro:after-swap', () => {
   const onHome = window.location.pathname === '/';
   controllers.forEach((controller, root) => {

@@ -1,0 +1,121 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+{/* Always available: a plain solid bar without JS; with JS it is fixed,
+    transparent over the cover and turns solid once the cover scrolls away. */}
+<nav class="gallery-nav" aria-label="Gallery navigation" data-gallery-nav>
+  <div class="container gallery-nav__inner">
+    <Button href="/" variant="ghost" class="back-link">
+      <Icon name="arrow-left" />
+      <span>All galleries</span>
+    </Button>
+    <span class="gallery-nav__title" aria-hidden="true">{title}</span>
+  </div>
+</nav>
+
+<style>
+  .gallery-nav {
+    background: var(--paper);
+    padding-block: var(--top-inset);
+  }
+
+  .gallery-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    min-height: var(--control-size);
+  }
+
+  .gallery-nav__title {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-16);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* With JS the nav is always available over the cover: transparent with light
+     text, then it turns solid paper once the cover has been scrolled away. */
+  :global(html.js) .gallery-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-nav);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    box-shadow: none;
+    color: var(--nav-cover-color);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease,
+      backdrop-filter 0.35s ease,
+      -webkit-backdrop-filter 0.35s ease;
+  }
+
+  /* The back link is a shared `.btn .btn--ghost`; these variables re-skin it
+     for the transparent-over-cover and solid states. */
+  :global(html.js .gallery-nav .back-link) {
+    --btn-fg: var(--nav-cover-color);
+    --btn-fg-hover: var(--nav-cover-hover-color);
+    --btn-bg-hover: var(--nav-cover-hover-bg);
+    --focus-ring: 2px solid var(--on-photo);
+    text-shadow: var(--nav-cover-shadow);
+  }
+
+  :global(html.js) .gallery-nav__title {
+    color: var(--nav-cover-color);
+    text-shadow: var(--nav-cover-shadow);
+  }
+
+  :global(html.js) .gallery-nav.is-solid {
+    background: rgb(var(--paper-rgb) / 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom-color: var(--line);
+    box-shadow: var(--shadow-nav);
+    color: var(--ink);
+  }
+
+  :global(html.js .gallery-nav.is-solid .back-link) {
+    --btn-fg: var(--ink-soft);
+    --btn-fg-hover: var(--accent-ink);
+    --btn-bg-hover: color-mix(in srgb, var(--accent) 10%, transparent);
+    --focus-ring: 2px solid var(--accent);
+    text-shadow: none;
+  }
+
+  :global(html.js) .gallery-nav.is-solid .gallery-nav__title {
+    color: var(--ink-soft);
+    text-shadow: none;
+  }
+
+  :global(.gallery-nav .back-link) {
+    flex: none;
+    margin-left: calc(var(--space-16) * -1);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .gallery-nav,
+    :global(html.js) .gallery-nav.is-solid {
+      transition: none;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
-title: Slow Water, Alleppey
-date: 2026-08-23
-location: "Alappuzha, Kerala"
+title: Sumeru Project
+date: 2024-08-31
+location: "Pantai Sayang Heulang, Garut, Indonesia"
 coverImage: "https://picsum.photos/seed/dawn-alleppey-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-alleppey-01/1280/720"

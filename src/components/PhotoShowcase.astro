@@ -1,5 +1,8 @@
 ---
 import PhotoLightbox from './PhotoLightbox.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { pad2 } from '../lib/format';
 
 interface Photo {
   url: string;
@@ -15,16 +18,36 @@ interface Props {
 }
 
 const { photos, label = 'Gallery photographs' } = Astro.props;
-const photosJson = JSON.stringify(photos).replace(/</g, '\\u003c');
+
+/* Slide 1 is the gallery cover; the rest are the gallery's frames. Every
+   caption carries its position as a prefix — "Cover - <title>" then
+   "Frame 01 - <caption>", "Frame 02 - ..." — so removing the on-image badge
+   never leaves a frame unlabelled. The same string feeds the visible
+   figcaption, the button aria-label and the shared lightbox caption.
+
+   Some stories already write "Frame 01 — …" (or "Cover - …") into the caption
+   itself; strip that leading prefix first so the rendered label never reads
+   "Frame 01 - Frame 01 — …". The position prefix always comes from the slide
+   index, never from the photo's own text. */
+const EXISTING_PREFIX = /^\s*(?:frame\s*\d+|cover)\s*[-–—:·.]\s*/i;
+const stripExistingPrefix = (value: string): string => value.replace(EXISTING_PREFIX, '').trim();
+
+const labelledPhotos = photos.map((photo, index) => {
+  const prefix = index === 0 ? 'Cover' : `Frame ${pad2(index)}`;
+  const name =
+    stripExistingPrefix(photo.caption ?? '') || stripExistingPrefix(photo.alt ?? '');
+  return { ...photo, caption: name ? `${prefix} - ${name}` : prefix };
+});
+
+const photosJson = JSON.stringify(labelledPhotos).replace(/</g, '\\u003c');
 const trackId = `showcase-track-${Math.random().toString(36).slice(2, 8)}`;
-const total = photos.length;
-const pad = (value: number) => String(value).padStart(2, '0');
+const total = labelledPhotos.length;
 ---
 
 <section class="showcase" data-showcase aria-label={label} aria-roledescription="carousel">
   <div class="container">
     <div class="showcase__head" data-reveal>
-      <h2 class="showcase__title">The frames</h2>
+      <h2 class="section-title showcase__title">The frames</h2>
       <p class="showcase__hint">
         Swipe or use <kbd>←</kbd> <kbd>→</kbd>
       </p>
@@ -32,10 +55,11 @@ const pad = (value: number) => String(value).padStart(2, '0');
   </div>
 
   <div class="carousel" data-carousel>
-    <ol class="showcase__track" id={trackId} data-showcase-list data-reveal style="--reveal-delay: 90ms">
+    <ol class="showcase__track" id={trackId} data-showcase-list data-reveal style="--reveal-delay: calc(var(--reveal-step) * 1)">
       {
-        photos.map((photo, index) => {
-          const title = photo.caption ?? photo.alt ?? `Photo ${index + 1}`;
+        labelledPhotos.map((photo, index) => {
+          /* Prefixed name shown under the photo, in the lightbox and in aria-label. */
+          const title = photo.caption ?? '';
           /* When intrinsic dimensions are supplied the slide gets its exact box
              (natural ratio, capped by 66vh height and 86vw width) before the image
              loads — no layout jump as lazy slides come into view. */
@@ -43,7 +67,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
             typeof photo.width === 'number' && typeof photo.height === 'number' && photo.width > 0 && photo.height > 0;
           return (
             <li
-              class:list={['shot', { 'shot--ratio': hasDims }]}
+              class:list={['shot', { 'shot--ratio': hasDims, 'is-active': index === 0 }]}
               style={hasDims ? `--w:${photo.width};--h:${photo.height}` : undefined}
               role="group"
               aria-roledescription="slide"
@@ -66,8 +90,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
                     decoding="async"
                     draggable="false"
                   />
-                  <span class="shot__num" aria-hidden="true">{pad(index + 1)}</span>
                 </button>
+                <figcaption class="shot__caption">{title}</figcaption>
               </figure>
             </li>
           );
@@ -75,29 +99,17 @@ const pad = (value: number) => String(value).padStart(2, '0');
       }
     </ol>
 
-    <div class="container carousel__bar" data-reveal style="--reveal-delay: 180ms">
-      <button
-        type="button"
-        class="carousel__btn"
-        data-carousel-prev
-        aria-controls={trackId}
-        aria-label="Previous photo"
-      >
-        <span aria-hidden="true">←</span>
-      </button>
-      <p class="carousel__count" aria-live="polite" data-carousel-count>{pad(1)} / {pad(total)}</p>
-      <button
-        type="button"
-        class="carousel__btn"
-        data-carousel-next
-        aria-controls={trackId}
-        aria-label="Next photo"
-      >
-        <span aria-hidden="true">→</span>
-      </button>
+    <div class="container carousel__bar" data-reveal style="--reveal-delay: calc(var(--reveal-step) * 2)">
+      <Button shape="round" lift data-carousel-prev aria-controls={trackId} aria-label="Previous photo">
+        <Icon name="arrow-left" />
+      </Button>
+      <p class="meta carousel__count" aria-live="polite" data-carousel-count>{pad2(1)} / {pad2(total)}</p>
+      <Button shape="round" lift data-carousel-next aria-controls={trackId} aria-label="Next photo">
+        <Icon name="arrow-right" />
+      </Button>
     </div>
 
-    <div class="container carousel__progress-wrap" aria-hidden="true" data-reveal style="--reveal-delay: 240ms">
+    <div class="container carousel__progress-wrap" aria-hidden="true" data-reveal style="--reveal-delay: calc(var(--reveal-step) * 3)">
       <span class="carousel__progress" data-carousel-progress></span>
     </div>
   </div>
@@ -123,12 +135,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .showcase__title {
-    margin: 0;
-    font-family: var(--font-display);
     font-size: clamp(var(--text-20), 1.8vw, var(--text-24));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.012em;
   }
 
   .showcase__hint {
@@ -203,6 +210,26 @@ const pad = (value: number) => String(value).padStart(2, '0');
     width: 100%;
   }
 
+  /* Visible prefixed name under each frame ("Cover - …", "Frame 01 - …"):
+     editorial serif, wraps with the photo's width so it is readable without
+     opening the lightbox. Inactive slides sit in --muted; the snapped slide
+     is emphasised in --ink-soft (both AA on paper in light and dark). */
+  .shot__caption {
+    width: 100%;
+    padding-top: var(--space-14);
+    padding-inline: var(--space-4);
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-16), 1.2vw, var(--text-20));
+    line-height: 1.4;
+    color: var(--muted);
+    text-wrap: pretty;
+    transition: color 0.3s ease;
+  }
+
+  .shot.is-active .shot__caption {
+    color: var(--ink-soft);
+  }
+
   .shot__button {
     position: relative;
     display: block;
@@ -210,13 +237,12 @@ const pad = (value: number) => String(value).padStart(2, '0');
     padding: 0;
     margin: 0;
     border: 0;
-    border-radius: clamp(var(--space-12), 1.4vw, var(--space-20));
+    --focus-ring-offset: var(--space-6);
+    border-radius: var(--radius-card);
     overflow: hidden;
     cursor: zoom-in;
     line-height: 0;
-    box-shadow:
-      0 1px 2px rgb(28 25 23 / 0.08),
-      0 26px 54px -36px rgb(28 25 23 / 0.55);
+    box-shadow: var(--shadow-card);
     transition:
       box-shadow 0.35s ease,
       transform 0.45s var(--ease-out);
@@ -266,37 +292,14 @@ const pad = (value: number) => String(value).padStart(2, '0');
   }
 
   .shot__button:hover {
-    box-shadow:
-      0 2px 4px rgb(28 25 23 / 0.1),
-      0 34px 64px -34px rgb(28 25 23 / 0.6);
+    box-shadow: var(--shadow-card-hover);
   }
 
-  .shot__button:hover img,
-  .shot__button:focus-visible img {
-    transform: scale(1.018);
-  }
-
-  .shot__button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: var(--space-6);
-  }
-
-  .shot__num {
-    position: absolute;
-    left: var(--space-8);
-    bottom: var(--space-8);
-    z-index: 1;
-    padding: var(--space-4) var(--space-8);
-    border-radius: var(--space-1000);
-    background: rgb(14 11 9 / 0.74);
-    color: #f4efe6;
-    font-family: var(--font-body);
-    font-size: var(--text-10);
-    font-weight: 650;
-    line-height: 1.3;
-    letter-spacing: 0.1em;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .shot__button:hover img,
+    .shot__button:focus-visible img {
+      transform: scale(1.018);
+    }
   }
 
   /* Controls exist only with JS; without it the native scroller still works. */
@@ -312,59 +315,17 @@ const pad = (value: number) => String(value).padStart(2, '0');
     display: flex;
   }
 
-  .carousel__btn {
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-44);
-    height: var(--space-44);
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--paper-raised);
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: var(--text-20);
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.2s var(--ease-out);
-  }
-
-  .carousel__btn:hover:not(:disabled) {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-    transform: scale(1.05);
-  }
-
-  .carousel__btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: var(--space-4);
-  }
-
-  .carousel__btn:disabled {
-    opacity: 0.38;
-    cursor: default;
-  }
-
   .carousel__count {
     min-width: 5.5ch;
     text-align: center;
-    font-size: var(--text-12);
-    font-weight: 650;
     letter-spacing: 0.14em;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
   }
 
   .carousel__progress-wrap {
     display: none;
     height: var(--space-2);
     margin-top: var(--space-14);
-    border-radius: var(--space-1000);
+    border-radius: var(--radius-pill);
     background: var(--line);
     overflow: hidden;
   }
@@ -382,25 +343,12 @@ const pad = (value: number) => String(value).padStart(2, '0');
     transition: width 0.3s var(--ease-out);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .shot__button,
-    .shot__button img,
-    .carousel__btn,
-    .carousel__progress {
-      transition: none;
-    }
-
-    .shot__button:hover img,
-    .shot__button:focus-visible img,
-    .carousel__btn:hover:not(:disabled) {
-      transform: none;
-    }
-  }
 </style>
 
 <script>
   import { createLightbox, type LightboxPhoto } from '../scripts/lightbox';
   import { createSnapCarousel } from '../scripts/snap-carousel';
+  import { onPageLoad } from '../scripts/lifecycle';
 
   const initialized = new WeakSet<Element>();
 
@@ -434,11 +382,15 @@ const pad = (value: number) => String(value).padStart(2, '0');
         count: root.querySelector<HTMLElement>('[data-carousel-count]'),
         progress: root.querySelector<HTMLElement>('[data-carousel-progress]'),
         buttonSelector: '.shot__button[data-index]',
+        onChange: (index) => {
+          track.querySelectorAll<HTMLElement>('.shot').forEach((slide, slideIndex) => {
+            slide.classList.toggle('is-active', slideIndex === index);
+          });
+        },
         onActivate: (index, button) => lightbox.open(index, button),
       });
     });
   };
 
-  bootShowcases();
-  document.addEventListener('astro:page-load', bootShowcases);
+  onPageLoad(bootShowcases);
 </script>

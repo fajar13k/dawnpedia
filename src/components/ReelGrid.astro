@@ -1,0 +1,48 @@
+---
+import type { ReelGallery } from '../lib/types';
+
+interface Props {
+  galleries: ReelGallery[];
+}
+
+const { galleries } = Astro.props;
+---
+
+{/* All 27 covers as real links. Without JS (or under reduced motion) this is a
+    normal responsive grid of cards; the homepage script upgrades the same
+    markup into the draggable 2D infinite plane. */}
+<div class="reel-stage" data-reel-stage>
+  <ul class="reel-grid" data-reel-grid aria-label="Galleries">
+    {
+      galleries.map((gallery, index) => (
+        <li class="reel-tile" data-reel-tile style={`--tile-order: ${index}`}>
+          <a
+            class="reel-card"
+            href={`/gallery/${gallery.id}/`}
+            data-reel-link
+            data-index={index}
+            draggable="false"
+          >
+            <span class="reel-card__media" data-skeleton-media>
+              <img
+                class="reel-card__img"
+                src={gallery.coverImage}
+                alt={`Cover photograph for ${gallery.title}`}
+                width="1600"
+                height="900"
+                loading={index < 6 ? 'eager' : 'lazy'}
+                decoding="async"
+                draggable="false"
+              />
+            </span>
+            <span class="reel-card__shade" aria-hidden="true" />
+            <span class="reel-card__body">
+              <span class="reel-card__title">{gallery.title}</span>
+              {gallery.location && <span class="meta meta--sm reel-card__tag">{gallery.location}</span>}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

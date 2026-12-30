@@ -1,0 +1,98 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import MetaLine from './MetaLine.astro';
+import SunSeal from './SunSeal.astro';
+
+interface Props {
+  title: string;
+  location?: string;
+  dateLabel: string;
+  frames: string;
+}
+
+const { title, location, dateLabel, frames } = Astro.props;
+---
+
+{/* Colophon after the diary so the page closes gently instead of stopping. */}
+<footer class="diary-end" aria-label="Credits and gallery links">
+  <div class="container">
+    <div class="diary-end__inner" data-reveal>
+      <SunSeal class="diary-end__seal" />
+      <p class="diary-end__credit">Dawnpedia <span aria-hidden="true">·</span> photo diaries</p>
+      <MetaLine class="meta diary-end__meta" parts={[title, location, dateLabel, frames]} />
+      <p class="diary-end__note">Photographs and field notes from the road.</p>
+      <div class="diary-end__links">
+        <Button href="/" class="end-link">
+          <Icon name="arrow-left" />
+          <span>All galleries</span>
+        </Button>
+        <Button href="#main-content" class="end-link">
+          <Icon name="arrow-up" />
+          <span>Back to top</span>
+        </Button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .diary-end {
+    margin-top: var(--section-gap);
+    padding-block: var(--section-gap);
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(var(--space-640) var(--space-320) at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
+      var(--paper);
+  }
+
+  .diary-end__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    max-width: var(--space-672);
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  :global(.diary-end__seal) {
+    display: block;
+    width: var(--space-44);
+    height: var(--space-44);
+    margin-bottom: var(--space-4);
+    filter: var(--shadow-seal);
+  }
+
+  .diary-end__credit {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-16), 1.6vw, var(--text-20));
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .diary-end__credit span {
+    margin-inline: 0.15em;
+    color: var(--accent);
+  }
+
+  :global(.diary-end__meta) {
+    line-height: 1.8;
+    letter-spacing: 0.11em;
+    text-wrap: balance;
+  }
+
+  .diary-end__note {
+    font-size: var(--text-14);
+    color: var(--ink-soft);
+  }
+
+  .diary-end__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-10);
+    margin-top: var(--space-16);
+  }
+</style>

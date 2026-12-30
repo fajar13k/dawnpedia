@@ -1,0 +1,49 @@
+---
+/**
+ * Shared control primitive. Renders an `<a>` when `href` is given or `as="a"`
+ * is set, otherwise a `<button type="button">`. Any extra attributes
+ * (`data-*` hooks, `aria-*`, `disabled`, `hidden`, legacy classes) pass
+ * straight through to the root element so existing scripts keep working.
+ */
+interface Props {
+  href?: string;
+  as?: 'a' | 'button';
+  variant?: 'paper' | 'dark' | 'viewer' | 'ink' | 'ghost';
+  shape?: 'pill' | 'round';
+  /** Decorative scale on hover (skipped under reduced motion). */
+  lift?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  as,
+  variant = 'paper',
+  shape = 'pill',
+  lift = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const isAnchor = (as ?? (href ? 'a' : 'button')) === 'a';
+const classes = [
+  'btn',
+  `btn--${variant}`,
+  shape === 'round' ? 'btn--round' : null,
+  lift ? 'btn--lift' : null,
+  className,
+];
+---
+
+{
+  isAnchor ? (
+    <a class:list={classes} href={href} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button class:list={classes} type="button" {...rest}>
+      <slot />
+    </button>
+  )
+}

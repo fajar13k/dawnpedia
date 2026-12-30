@@ -8,52 +8,52 @@ photos:
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 1"
-    caption: "Frame 01 — Majuli, Assam."
+    caption: "The ferry loading at Nimati Ghat at first light."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-02/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 2"
-    caption: "Frame 02 — Majuli, Assam."
+    caption: "Bicycles and sacks of rice on the morning boat."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-03/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 3"
-    caption: "Frame 03 — Majuli, Assam."
+    caption: "Schoolchildren in navy uniforms along the deck."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-04/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 4"
-    caption: "Frame 04 — Majuli, Assam."
+    caption: "Sandbars sliding past the Brahmaputra."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-05/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 5"
-    caption: "Frame 05 — Majuli, Assam."
+    caption: "Bamboo fishing stakes in the grey water."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-06/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 6"
-    caption: "Frame 06 — Majuli, Assam."
+    caption: "The river turning from grey to bronze."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-07/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 7"
-    caption: "Frame 07 — Majuli, Assam."
+    caption: "Cycles borrowed on the island, heading for the satras."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-08/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 8"
-    caption: "Frame 08 — Majuli, Assam."
+    caption: "Morning chants beginning in the satra courtyard."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-09/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 9"
-    caption: "Frame 09 — Majuli, Assam."
+    caption: "Across the paddy, the light soft and enormous."
   - url: "https://picsum.photos/seed/dawn-majuli-morning-10/1280/720"
     width: 1280
     height: 720
     alt: "Field note from a boat to majuli — frame 10"
-    caption: "Frame 10 — Majuli, Assam."
+    caption: "A raised hand from a stranger on the island road."
 ---
 
 The ferry left Nimati Ghat at first light crammed with bicycles, sacks of rice and schoolchildren in navy uniforms. We slid past sandbars and bamboo fishing stakes while the Brahmaputra turned from grey to bronze.

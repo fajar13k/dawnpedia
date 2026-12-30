@@ -8,52 +8,52 @@ photos:
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 1"
-    caption: "Frame 01 — Gwalior, Madhya Pradesh."
+    caption: "The fort floating above the city in early light."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-02/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 2"
-    caption: "Frame 02 — Gwalior, Madhya Pradesh."
+    caption: "The climb up, seven in the morning and already steep."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-03/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 3"
-    caption: "Frame 03 — Gwalior, Madhya Pradesh."
+    caption: "Blue tiles on Man Mandir catching the first sun."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-04/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 4"
-    caption: "Frame 04 — Gwalior, Madhya Pradesh."
+    caption: "Carved brackets repeating along the palace wall."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-05/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 5"
-    caption: "Frame 05 — Gwalior, Madhya Pradesh."
+    caption: "Pigeons turning in the towers."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-06/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 6"
-    caption: "Frame 06 — Gwalior, Madhya Pradesh."
+    caption: "A shadow falling clean across the stone lattice."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-07/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 7"
-    caption: "Frame 07 — Gwalior, Madhya Pradesh."
+    caption: "The old town waking far below the ramparts."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-08/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 8"
-    caption: "Frame 08 — Gwalior, Madhya Pradesh."
+    caption: "Sun on the battlements, long and level."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-09/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 9"
-    caption: "Frame 09 — Gwalior, Madhya Pradesh."
+    caption: "An hour spent with the same carved bracket."
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-10/1280/720"
     width: 1280
     height: 720
     alt: "Field note from stone and sun, gwalior — frame 10"
-    caption: "Frame 10 — Gwalior, Madhya Pradesh."
+    caption: "Sitting on the wall, looking down at Gwalior."
 ---
 
 Gwalior Fort floats above the city like a long stone ship, and no lens really prepares you for how steep the climb feels at seven in the morning. The blue tiles on the Man Mandir palace caught the first sun and seemed to glow from inside.

@@ -1,0 +1,18 @@
+---
+/* First-load preload bar: three shimmering `.skeleton` cards and the cover
+   progress meter, shown only while uncached covers download. Purely decorative. */
+---
+
+<div class="reel-loader" data-reel-loader aria-hidden="true">
+  <div class="reel-loader__cards">
+    <span class="reel-loader__card skeleton"></span>
+    <span class="reel-loader__card skeleton"></span>
+    <span class="reel-loader__card skeleton"></span>
+  </div>
+  <div class="reel-loader__meter">
+    <div class="reel-loader__track">
+      <div class="reel-loader__fill" data-reel-loader-fill></div>
+    </div>
+    <p class="reel-loader__pct" data-reel-loader-pct>0%</p>
+  </div>
+</div>

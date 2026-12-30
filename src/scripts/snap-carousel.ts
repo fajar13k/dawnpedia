@@ -9,6 +9,9 @@
  * - smooth one-slide moves, instant long jumps (Home/End / multi-slide)
  */
 
+import { pad2 } from '../lib/format';
+import { prefersReducedMotion } from './motion';
+
 export interface SnapCarouselOptions {
   /** Element that listens for carousel keyboard shortcuts (wraps the track/controls). */
   keyRoot: HTMLElement;
@@ -18,6 +21,8 @@ export interface SnapCarouselOptions {
   next?: HTMLButtonElement | null;
   count?: HTMLElement | null;
   progress?: HTMLElement | null;
+  /** Called when the snapped/active slide changes (also once on boot). */
+  onChange?: (index: number, total: number) => void;
   /** Called when a slide's activation button is clicked. */
   onActivate?: (index: number, button: HTMLButtonElement) => void;
   /** Selector for the button inside each slide (must carry `data-index`). */
@@ -33,14 +38,13 @@ export interface SnapCarouselController {
 }
 
 export function createSnapCarousel(options: SnapCarouselOptions): SnapCarouselController {
-  const { keyRoot, track, prev, next, count, progress, onActivate } = options;
+  const { keyRoot, track, prev, next, count, progress, onActivate, onChange } = options;
   const buttonSelector = options.buttonSelector ?? '.shot__button[data-index]';
-
-  const pad = (value: number) => String(value).padStart(2, '0');
 
   let slides: HTMLElement[] = [];
   let total = 0;
   let current = 0;
+  let notified = -1;
   /* While a programmatic scroll is in flight this holds its destination;
      scroll-sync ignores intermediate positions so the counter never flickers. */
   let scrollTarget: number | null = null;
@@ -49,10 +53,14 @@ export function createSnapCarousel(options: SnapCarouselOptions): SnapCarouselCo
 
   const setCurrent = (index: number) => {
     current = index;
-    if (count) count.textContent = `${pad(index + 1)} / ${pad(total)}`;
+    if (count) count.textContent = `${pad2(index + 1)} / ${pad2(total)}`;
     if (progress) progress.style.width = total > 0 ? `${((index + 1) / total) * 100}%` : '0%';
     if (prev) prev.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
+    if (index !== notified) {
+      notified = index;
+      onChange?.(index, total);
+    }
   };
 
   const scrollPad = () => Number.parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
@@ -88,7 +96,7 @@ export function createSnapCarousel(options: SnapCarouselOptions): SnapCarouselCo
 
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     const target = Math.max(0, Math.min(maxScroll, snapLeftFor(slide)));
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = prefersReducedMotion();
     /* Smooth for one-slide moves; long jumps (Home / End) land instantly so the
        counter and snap position never lag behind a multi-screen animation. */
     const smooth = !reduceMotion && Math.abs(target - track.scrollLeft) <= track.clientWidth * 1.2;
@@ -115,6 +123,7 @@ export function createSnapCarousel(options: SnapCarouselOptions): SnapCarouselCo
     if (reset) {
       track.scrollTo({ left: 0, behavior: 'auto' });
       current = 0;
+      notified = -1;
     }
     setCurrent(Math.max(0, Math.min(total - 1, current)));
   };

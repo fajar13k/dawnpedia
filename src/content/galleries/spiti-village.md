@@ -8,52 +8,52 @@ photos:
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 1"
-    caption: "Frame 01 — Kaza, Himachal Pradesh."
+    caption: "At four thousand metres, a village huddled under grey mountains."
   - url: "https://picsum.photos/seed/dawn-spiti-village-02/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 2"
-    caption: "Frame 02 — Kaza, Himachal Pradesh."
+    caption: "A lone yak on the ridge, the only movement."
   - url: "https://picsum.photos/seed/dawn-spiti-village-03/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 3"
-    caption: "Frame 03 — Kaza, Himachal Pradesh."
+    caption: "Smoke rising straight up from a chimney in still air."
   - url: "https://picsum.photos/seed/dawn-spiti-village-04/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 4"
-    caption: "Frame 04 — Kaza, Himachal Pradesh."
+    caption: "Butter tea, and hands thawing around the cup."
   - url: "https://picsum.photos/seed/dawn-spiti-village-05/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 5"
-    caption: "Frame 05 — Kaza, Himachal Pradesh."
+    caption: "Whitewashed houses tucked together against the cold."
   - url: "https://picsum.photos/seed/dawn-spiti-village-06/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 6"
-    caption: "Frame 06 — Kaza, Himachal Pradesh."
+    caption: "The old gompa as the sun falls away."
   - url: "https://picsum.photos/seed/dawn-spiti-village-07/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 7"
-    caption: "Frame 07 — Kaza, Himachal Pradesh."
+    caption: "A slight breath of wind in the flags."
   - url: "https://picsum.photos/seed/dawn-spiti-village-08/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 8"
-    caption: "Frame 08 — Kaza, Himachal Pradesh."
+    caption: "Cold coming down like a curtain."
   - url: "https://picsum.photos/seed/dawn-spiti-village-09/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 9"
-    caption: "Frame 09 — Kaza, Himachal Pradesh."
+    caption: "The road out, pale in the last light."
   - url: "https://picsum.photos/seed/dawn-spiti-village-10/1280/720"
     width: 1280
     height: 720
     alt: "Field note from winter light in spiti — frame 10"
-    caption: "Frame 10 — Kaza, Himachal Pradesh."
+    caption: "The first stars, close enough to touch."
 ---
 
 At four thousand metres the air is thin enough that even standing still leaves you short of breath. The village houses huddled together under the grey mountains, and the only movement on the ridge was a lone yak and the smoke rising straight up from a chimney.

@@ -1,0 +1,19 @@
+---
+import SunSeal from './SunSeal.astro';
+
+interface Props {
+  hintId: string;
+}
+
+const { hintId } = Astro.props;
+---
+
+{/* Top chrome: centred decorative brand + interaction hint (never interactive) */}
+<div class="reel-top">
+  <div class="reel-brand" role="img" aria-label="Dawnpedia — photo diaries">
+    <SunSeal variant="gradient" class="reel-brand__seal" />
+    <span class="reel-brand__name">Dawnpedia</span>
+  </div>
+
+  <p class="meta reel-hint" id={hintId} data-reel-hint>Drag to explore — open a cover’s diary</p>
+</div>

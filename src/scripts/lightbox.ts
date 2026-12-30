@@ -43,7 +43,8 @@ export function createLightbox(dialog: HTMLDialogElement, initialPhotos: Lightbo
     imgEl.alt = photo.alt ?? photo.caption ?? `Photo ${current + 1}`;
     refreshSkeleton(imgEl);
 
-    const caption = photo.caption ?? '';
+    /* Same name as under the carousel slide: caption, else alt, else counter only. */
+    const caption = (photo.caption ?? '').trim() || (photo.alt ?? '').trim();
     captionEl.textContent = caption;
     captionEl.hidden = caption.length === 0;
     counterEl.textContent = `${current + 1} / ${photos.length}`;

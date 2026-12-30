@@ -13,12 +13,12 @@ export interface TransitionRect {
   height: number;
 }
 
+import { prefersReducedMotion } from './motion';
+
+export { prefersReducedMotion } from './motion';
+
 const FROM_HOME_KEY = 'dawnpedia:from-home';
 const RETURN_SLUG_KEY = 'dawnpedia:return-slug';
-
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 export function supportsZoomAnimation(): boolean {
   return typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
@@ -61,8 +61,14 @@ export function consumeReturnGallery(): string | null {
   }
 }
 
-/** Static fallback cards: DOM cover zoom from the card rect to fullscreen. */
-export function playExpandTransition(cover: string, from: TransitionRect, duration = 560): Promise<void> {
+/** Cover cards: DOM cover zoom from the card rect to fullscreen.
+ *  `startRadius` lets the clone start with the source card's own corner radius. */
+export function playExpandTransition(
+  cover: string,
+  from: TransitionRect,
+  duration = 560,
+  startRadius?: number,
+): Promise<void> {
   if (!supportsZoomAnimation() || prefersReducedMotion()) return Promise.resolve();
   return new Promise((resolve) => {
     const wrap = document.createElement('div');
@@ -76,7 +82,7 @@ export function playExpandTransition(cover: string, from: TransitionRect, durati
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const radius = Math.min(20, from.width * 0.045);
+    const radius = startRadius ?? Math.min(20, from.width * 0.045);
     wrap.style.left = `${from.left}px`;
     wrap.style.top = `${from.top}px`;
     wrap.style.width = `${from.width}px`;
@@ -101,6 +107,61 @@ export function playExpandTransition(cover: string, from: TransitionRect, durati
           borderRadius: `${radius}px`,
         },
         { left: '0px', top: '0px', width: `${vw}px`, height: `${vh}px`, borderRadius: '0px' },
+      ],
+      { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    anim.addEventListener('finish', finish, { once: true });
+    anim.addEventListener('cancel', finish, { once: true });
+    window.setTimeout(finish, duration + 120);
+  });
+}
+
+/** Reverse cover zoom (gallery → home): a fullscreen clone shrinks into the
+ *  active grid tile's rect and corner radius, then removes itself. */
+export function playCollapseTransition(
+  cover: string,
+  toRect: TransitionRect,
+  duration = 560,
+  endRadius = 0,
+): Promise<void> {
+  if (!supportsZoomAnimation() || prefersReducedMotion()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'page-transition';
+    wrap.setAttribute('aria-hidden', 'true');
+    const img = document.createElement('img');
+    img.src = cover;
+    img.alt = '';
+    img.draggable = false;
+    wrap.append(img);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    wrap.style.left = '0px';
+    wrap.style.top = '0px';
+    wrap.style.width = `${vw}px`;
+    wrap.style.height = `${vh}px`;
+    wrap.style.borderRadius = '0px';
+    document.body.append(wrap);
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      wrap.remove();
+      resolve();
+    };
+
+    const anim = wrap.animate(
+      [
+        { left: '0px', top: '0px', width: `${vw}px`, height: `${vh}px`, borderRadius: '0px' },
+        {
+          left: `${toRect.left}px`,
+          top: `${toRect.top}px`,
+          width: `${toRect.width}px`,
+          height: `${toRect.height}px`,
+          borderRadius: `${endRadius}px`,
+        },
       ],
       { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
     );

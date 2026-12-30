@@ -1,0 +1,38 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { pad2 } from '../lib/format';
+
+interface Props {
+  total: number;
+}
+
+const { total } = Astro.props;
+---
+
+{/* Bottom HUD (live only): Prev | info | Next — the grid is user-driven (no
+    auto-motion, no Pause); Prev/Next + arrow keys step the active cover. */}
+<div class="reel-hud" data-reel-hud>
+  <div class="reel-hud__side reel-hud__side--left">
+    <Button shape="round" lift data-reel-prev aria-label="Previous project">
+      <Icon name="arrow-left" />
+    </Button>
+  </div>
+
+  <div class="reel-hud__info">
+    <p class="reel-hud__title" data-reel-title></p>
+    <p class="meta meta--sm reel-hud__tag">
+      <span data-reel-count>{pad2(1)} / {pad2(total)}</span>
+      <span aria-hidden="true"> · </span>
+      <span data-reel-tag></span>
+    </p>
+  </div>
+
+  <div class="reel-hud__side reel-hud__side--right">
+    <Button shape="round" lift data-reel-next aria-label="Next project">
+      <Icon name="arrow-right" />
+    </Button>
+  </div>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-reel-status></p>
+</div>

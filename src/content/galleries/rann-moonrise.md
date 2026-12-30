@@ -8,52 +8,52 @@ photos:
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 1"
-    caption: "Frame 01 — Dhordo, Gujarat."
+    caption: "The salt desert at dusk, stretching past the horizon."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-02/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 2"
-    caption: "Frame 02 — Dhordo, Gujarat."
+    caption: "Footprints, the only marks on the white crust."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-03/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 3"
-    caption: "Frame 03 — Dhordo, Gujarat."
+    caption: "Evening buses falling silent as the light goes."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-04/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 4"
-    caption: "Frame 04 — Dhordo, Gujarat."
+    caption: "The horizon dissolving without a seam."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-05/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 5"
-    caption: "Frame 05 — Dhordo, Gujarat."
+    caption: "White salt cracked into endless tiles."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-06/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 6"
-    caption: "Frame 06 — Dhordo, Gujarat."
+    caption: "Moonrise, orange and enormous."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-07/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 7"
-    caption: "Frame 07 — Dhordo, Gujarat."
+    caption: "Long blue shadows across the crust."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-08/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 8"
-    caption: "Frame 08 — Dhordo, Gujarat."
+    caption: "The last jeeps leaving for the night."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-09/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 9"
-    caption: "Frame 09 — Dhordo, Gujarat."
+    caption: "Walking back by torchlight."
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-10/1280/720"
     width: 1280
     height: 720
     alt: "Field note from moonrise on the salt flats — frame 10"
-    caption: "Frame 10 — Dhordo, Gujarat."
+    caption: "Salt crackling underfoot in the dark."
 ---
 
 The salt desert at dusk is the quietest place I have ever photographed. Entire buses of people fell silent as the horizon dissolved, and our footprints were the only marks on a white surface that stretched further than the eye would follow.

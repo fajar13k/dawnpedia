@@ -1,0 +1,101 @@
+---
+/* The written diary ("The story"): heading + rendered Markdown body (slot). */
+---
+
+<section class="diary" id="story" aria-labelledby="story-title">
+  <div class="container">
+    <div class="diary__inner" data-reveal>
+      <h2 class="section-title diary__title" id="story-title">The story</h2>
+      <div class="diary__body">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .diary {
+    margin-top: var(--section-gap);
+    padding-block: clamp(var(--space-20), 2vw, var(--space-28)) 0;
+    scroll-margin-top: var(--scroll-offset);
+  }
+
+  .diary__inner {
+    max-width: var(--measure-prose);
+    margin-inline: auto;
+  }
+
+  .diary__title {
+    margin: 0 0 var(--space-14);
+    font-size: clamp(var(--text-20), 2.2vw, var(--text-28));
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+
+  .diary__body {
+    font-size: clamp(var(--text-16), 1.15vw, var(--text-20));
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  .diary__body :global(p + p) {
+    margin-top: 1.3em;
+  }
+
+  .diary__body :global(p:first-of-type::first-letter) {
+    float: left;
+    padding: 0.08em 0.12em 0 0;
+    font-family: var(--font-display);
+    font-size: 3.5em;
+    font-weight: 600;
+    line-height: 0.82;
+    color: var(--accent-ink);
+  }
+
+  .diary__body :global(h2),
+  .diary__body :global(h3) {
+    margin-top: 2em;
+    margin-bottom: 0.6em;
+    font-size: var(--text-24);
+    color: var(--ink);
+  }
+
+  .diary__body :global(a) {
+    color: var(--accent-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: var(--space-4);
+  }
+
+  .diary__body :global(blockquote) {
+    margin: 1.6em 0;
+    padding-left: var(--space-16);
+    border-left: 2px solid var(--accent);
+    font-family: var(--font-display);
+    font-size: 1.25em;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .diary__body :global(ul),
+  .diary__body :global(ol) {
+    padding-left: 1.25em;
+    margin-block: 1em;
+  }
+
+  .diary__body :global(li + li) {
+    margin-top: 0.35em;
+  }
+
+  .diary__body :global(hr) {
+    margin-block: 2.2em;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .diary__body :global(code) {
+    font-size: 0.875em;
+    padding: 0.12em 0.38em;
+    border-radius: var(--space-4);
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+  }
+</style>
