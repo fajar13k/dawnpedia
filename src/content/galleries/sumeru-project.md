@@ -2,65 +2,117 @@
 title: Sumeru Project
 date: 2024-08-31
 location: "Pantai Sayang Heulang, Garut, Indonesia"
-coverImage: "https://picsum.photos/seed/dawn-alleppey-cover/1600/900"
+coverImage: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/cover.webp"
 photos:
-  - url: "https://picsum.photos/seed/dawn-alleppey-01/1280/720"
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-01.webp"
     width: 1280
     height: 720
-    alt: "A traditional houseboat gliding along a palm-lined canal"
-    caption: "Our home for the next two days."
-  - url: "https://picsum.photos/seed/dawn-alleppey-02/1280/720"
+    alt: "Alhaitham and Cyno showing off in the desert"
+    caption: "The adventurers of Sumeru, Alhaitham and Cyno."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-02.webp"
     width: 1280
     height: 720
-    alt: "Coconut palms leaning over still backwater green with duckweed"
-    caption: "Palms doing their best to touch the water."
-  - url: "https://picsum.photos/seed/dawn-alleppey-03/1280/720"
+    alt: "Cyno overlooking the horizon from POV from the back"
+    caption: "Horizon's telltale."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-03.webp"
     width: 1280
     height: 720
-    alt: "A fisherman casting a round net from a canoe"
-    caption: "A net goes out, a net comes in."
-  - url: "https://picsum.photos/seed/dawn-alleppey-04/1280/720"
+    alt: "Two frames at once, left one is Cyno showing off his staff, the right one is more closeup of Cyno and Alhaitham"
+    caption: "Adventurer's showoff."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-04.webp"
     width: 1280
     height: 720
-    alt: "Paddy fields glowing green beyond the canal bank"
-    caption: "The fields are lower than the canal. Life is a negotiation."
-  - url: "https://picsum.photos/seed/dawn-alleppey-05/1280/720"
+    alt: "Alhaitham showing off his blades while posing sideways"
+    caption: "Alhaitham's war stance."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-05.webp"
     width: 1280
     height: 720
-    alt: "Children waving from a small wooden ferry crossing"
-    caption: "The school ferry, cheering us on."
-  - url: "https://picsum.photos/seed/dawn-alleppey-06/1280/720"
+    alt: "Wide environmental cosplay portrait of Alhaitham from Genshin Impact sitting on a sandy dune beside dry scrub grass with his twin green swords resting in the sand, framed against an expansive warm overcast sky."
+    caption: "Stillness across the arid dunes at dusk."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-06.webp"
     width: 1280
     height: 720
-    alt: "Rain drumming on the roof of a houseboat with the canal beyond"
-    caption: "Afternoon rain on the roof, and nowhere to be."
-  - url: "https://picsum.photos/seed/dawn-alleppey-07/1280/720"
+    alt: "Dynamic wide-angle night cosplay action shot of Dehya, Alhaitham, and Cyno from Genshin Impact locked in a three-way battle on sand; Dehya lunges in the left foreground with warm motion blur, Alhaitham stands centered wielding twin green blades, and Cyno crouches on the right backlit by a bright circular light against a pitch-black sky"
+    caption: "Three-way standoff under stark nocturnal rim light."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-07.webp"
     width: 1280
     height: 720
-    alt: "A woman weaving coir mats in a shaded shed"
-    caption: "Coir weaving in a shed that smelled of coconut and rain."
-  - url: "https://picsum.photos/seed/dawn-alleppey-08/1280/720"
+    alt: "Low-angle cosplay portrait of Dehya from Genshin Impact standing on a sandy dune ridge with a claymore resting on her shoulder against a sunset sky"
+    caption: "Standing watch over the desert ridge at dusk."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-08.webp"
     width: 1280
     height: 720
-    alt: "A kingfisher perched on a tilting bamboo pole"
-    caption: "Our reliable morning alarm."
-  - url: "https://picsum.photos/seed/dawn-alleppey-09/1280/720"
+    alt: "Diptych of Dehya from Genshin Impact on a sandy dune: left frame shows her lunging forward with a claymore, right frame shows her standing upright with the sword planted at sunset"
+    caption: "Action and stillness diptych along the desert crest at sunset."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-09.webp"
     width: 1280
     height: 720
-    alt: "A lantern-lit canal and bridge at blue hour"
-    caption: "The canal at blue hour, lamps just coming on."
-  - url: "https://picsum.photos/seed/dawn-alleppey-10/1280/720"
+    alt: "Low-angle cosplay action shot of Candace and Dehya from Genshin Impact clashing weapons on a sandy dune at sunset, framed through foreground branches with bright sun flare"
+    caption: "Backlit weapon clash along the desert ridge at sunset."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-10.webp"
     width: 1280
     height: 720
-    alt: "Banana fritters frying in a roadside pan"
-    caption: "Pazham pori, the official snack of wet afternoons."
-  - url: "https://picsum.photos/seed/dawn-alleppey-11/1280/720"
+    alt: "Low-angle night cosplay portrait of Candace from Genshin Impact standing on a sandy dune holding her polearm, lit by a bright low flare against a vast dark sky"
+    caption: "A lone sentinel holding the desert ridge against the gathering dark."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-11.webp"
     width: 1280
     height: 720
-    alt: "Sunrise mist over the backwaters with a distant canoe"
-    caption: "Sunrise, mist, and a single canoe."
+    alt: "Diptych of Candace from Genshin Impact on a sandy dune: left frame shows her standing on a ridge under a purple twilight sky, right frame shows her seated low beside her polearm with a bright flare behind her"
+    caption: "From twilight vigil to nightfall's edge, holding the desert watch."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-12.webp"
+    width: 1280
+    height: 720
+    alt: "Dutch-angle cosplay portrait of Candace from Genshin Impact thrusting her polearm directly toward the foreground lens on a sandy slope under an overcast dusk sky with a bright glint along the blade"
+    caption: "One step closer, and the desert's spear claims the frame."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-13.webp"
+    width: 1280
+    height: 720
+    alt: "Low-key night cosplay portrait of Layla from Genshin Impact sitting on a wind-rippled sand dune, rim-lit by a bright golden flare against a pitch-black sky."
+    caption: "Stillness on the blackened ridge, where a lone golden flare carves the desert from the void."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-14.webp"
+    width: 1280
+    height: 720
+    alt: "Low-key night cosplay portrait of Layla from Genshin Impact kneeling on a sand dune with her head tilted upward, illuminated by a warm overhead spotlight against a pitch-black background"
+    caption: "Eyes turned toward unseen constellations as a lone beam pierces the desert dark."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-15.webp"
+    width: 1280
+    height: 720
+    alt: "Diptych of Layla from Genshin Impact on a dark sand dune at night: left frame shows her sitting small on a lit ridge beneath an amber light orb, right frame shows a close-up of her resting her head on her knees in golden lens flare"
+    caption: "Adrift beneath a solitary star, until the weight of sleepless nights folds inward."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-16.webp"
+    width: 1280
+    height: 720
+    alt: "Wide coastal cosplay portrait of Nilou from Genshin Impact standing barefoot on dark sand by the ocean edge, enveloped in warm hazy sunset light under an overcast sky."
+    caption: "Barefoot along the gilded shoreline, suspended in stillness before the first step of the dance."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-17.webp"
+    width: 1280
+    height: 720
+    alt: "High-key Dutch-angle cosplay portrait of Nilou from Genshin Impact standing by the ocean, wrapped in a flowing translucent white veil billowing across the frame under a pale dusk sky"
+    caption: "Caught in the tide's breath, where flowing silk dissolves the boundary between sky and sea."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-18.webp"
+    width: 1280
+    height: 720
+    alt: "Diptych of Nilou from Genshin Impact: left frame shows her standing on a dark sandy ridge reaching one hand upward under an overcast sky, right frame shows her from behind standing ankle-deep in shallow ocean waves bathed in warm misty light"
+    caption: "A final reach toward the sky before dissolving into the golden tide."
+  - url: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/frame-19.webp"
+    width: 1280
+    height: 720
+    alt: "Epilogue cover for Sumeru Project"
+    caption: "All rise, High tide."
 ---
 
-Everything in Alleppey moves at the speed of a houseboat, which is to say barely at all. We boarded at noon, unpacked our camera bags on the deck, and spent the first two hours simply sitting as the canal unrolled in front of us: palms, clotheslines, a football match in a flooded field, a woman carrying a pot of rice on her head as she walked along the bank. Coming from a city, the absence of car horns takes about a day to get used to.
+Sumeru Project is a narrative environmental series tracing six figures across the shifting threshold between desert, nightfall, and sea. Built around natural wind, low-key strobes, and wide negative space, the sequence moves from solitary vigil and kinetic steel clashes under dusk skies into the quiet, starlit vulnerability of deep night—before finally dissolving into the pale morning tide.
 
-It rained both afternoons, hard and warm, and I learned to keep one camera under the awning and one in hand for the three-minute breaks between showers. In those breaks the canal turned to hammered silver. The picture I keep coming back to is the simplest: a kingfisher on a leaning bamboo pole at six in the morning, motionless except for the occasional blink, waiting for breakfast. It never did catch anything while I was watching.
+Between the arid dunes and the edge of the tide, six travelers cross paths—not as allies gathered in safety, but as solitary forces bound by the same unforgiving landscape.
+
+Act I - Steel & Dusk (Alhaitham, Dehya & Cyno)
+
+The journey opens in the quiet heat of late afternoon, where stillness gives way to friction. Along the wind-carved ridges, blades meet in sudden, dust-kicked clashes—from three-way nocturnal standoffs to silhouetted duels against a falling sun.
+
+Act II - Vigil in the Dark (Candace & Layla)
+
+As twilight collapses into pitch black, the desert turns inward. Candace stands sentinel over the darkened dunes, spear drawn against an encroaching void, before the night yields to Layla—caught between the weight of sleepless exhaustion and the pull of unseen constellations under a single beam of amber light.
+
+Act III - The Tide's Release (Nilou)
+
+Where the sand finally meets the water, the tension breaks. Enveloped in salt mist, gossamer silk, and pale coastal light, Nilou moves from earthbound stillness into the open surf—closing the chronicle where the desert yields to the sea.
