@@ -22,13 +22,14 @@ src/
 │   └── global.css                   # Design tokens, reset, design-system primitives (.btn, .eyebrow/.meta/.section-title, .media-badge, .skeleton), skeleton shimmer, reduced-motion baseline
 ├── lib/
 │   ├── format.ts                    # pad2, formatGalleryDate, frameCount, galleryTag — shared date/counter/meta wording
-│   └── types.ts                     # ReelGallery summary type
+│   ├── types.ts                     # ReelGallery summary type
+│   └── errors.ts                    # Error page copy + ERROR_CODES / ERROR_PAGES / ROUTED_ERROR_CODES
 ├── content/
 │   └── galleries/
 │       ├── sample-shoot.md          # Seed gallery with diary text & placeholder photo URLs
 │       └── *.md                     # 27 seed galleries total (safe to replace/delete)
 ├── layouts/
-│   └── BaseLayout.astro             # Minimal HTML shell + Astro ClientRouter, first-load glow, persisted home-reel placeholder, metadata, global styles, skeletons
+│   └── BaseLayout.astro             # Minimal HTML shell + Astro ClientRouter (not on error pages), first-load glow, persisted home-reel placeholder, metadata, noindex, global styles, skeletons
 ├── components/
 │   ├── Button.astro                 # Design-system control: <a> or <button> with variants paper/dark/viewer/ink/ghost, shapes pill/round, optional hover lift; forwards all data-*/aria-* attrs
 │   ├── Icon.astro                   # Shared icon set (arrow-left/right/up/down, close); decorative, aria-hidden
@@ -44,7 +45,8 @@ src/
 │   ├── GalleryNav.astro             # Gallery nav: ghost back-link + title; transparent over the cover → solid paper
 │   ├── CoverHero.astro              # Full-screen cover: stage/skeleton, vignette, MetaLine info, h1 title, cue Button
 │   ├── DiaryStory.astro             # "The story" section + Markdown body styles (<slot />)
-│   └── GalleryColophon.astro        # Colophon: SunSeal, credit, MetaLine, note, All galleries / Back to top Buttons
+│   ├── GalleryColophon.astro        # Colophon: SunSeal, credit, MetaLine, note, All galleries / Back to top Buttons
+│   └── ErrorState.astro             # Standalone error page body shared by 404 / 500 / [status]
 ├── scripts/
 │   ├── reel.ts                      # Homepage controller: cover preload bar, static→plane upgrade, HUD/live region, cover zoom → /gallery/<slug>/, SPA lifecycle
 │   ├── grid-scene.ts                # 2D infinite torus plane: tile layout/wrap, drag+inertia, wheel, keyboard lattice, active cover, resize
@@ -57,6 +59,9 @@ src/
 │   └── lightbox.ts                  # createLightbox(dialog, initialPhotos): open/close/arrows/Escape/backdrop/focus wrap+restore/setPhotos; optional "Open project →"
 └── pages/
     ├── index.astro                  # Homepage: JSON payload of galleries (id, title, tag, coverImage) + visually-hidden h1 + <InfiniteReel>
+    ├── 404.astro                    # Dedicated status page → dist/404.html
+    ├── 500.astro                    # Dedicated status page → dist/500.html (dev server / SSR runtime errors)
+    ├── [status].astro               # Prerendered status routes: /400/, /403/, … (ROUTED_ERROR_CODES)
     └── gallery/
         └── [slug].astro             # Gallery page composition: GalleryNav → CoverHero → PhotoShowcase → DiaryStory → GalleryColophon
 ```
@@ -163,6 +168,12 @@ Every repeated visual decision lives in one place. Reuse these instead of re-dec
 
 **Rules of thumb:** new controls use `Button`/`Icon`; detail captions carry `Cover -` / `Frame NN -` prefixes; homepage cards use `--radius-tile` + `--shadow-card`; new caps labels use `.eyebrow`/`.meta`; new section headings use `.section-title`; new cards use `--shadow-card` + `--radius-card`; new dates/counters use `lib/format.ts`. Add a token to `global.css` rather than a raw colour/shadow in a component.
 
+### 8. Error Pages (`404.astro`, `500.astro`, `[status].astro` + `ErrorState.astro`)
+- **Copy + codes:** `src/lib/errors.ts` is the single source of truth — `ERROR_CODES` (400, 401, 403, 404, 405, 408, 410, 413, 414, 429, 500, 502, 503, 504), `ERROR_PAGES` (`title`, `message`) and `ROUTED_ERROR_CODES` (every code except the dedicated 404/500). `title` is the formal HTTP status name (also the `<title>` and `<h1>`); `message` is a playful, photography-flavoured sentence and doubles as the meta description.
+- **Routes:** `src/pages/404.astro` → `dist/404.html` and `src/pages/500.astro` → `dist/500.html` are Astro's dedicated status pages. `src/pages/[status].astro` prerenders every other code at `/<code>/` (`getStaticPaths` over `ROUTED_ERROR_CODES`). All render `<BaseLayout variant="error" noindex>` → body `.page--error`, `<meta name="robots" content="noindex">`, **no** `ClientRouter` and **no** persisted `.home-reel-host` placeholder. Error pages are standalone: the "All galleries" button carries `data-astro-reload` so it always does a real full load to `/` (never a router swap over an empty placeholder).
+- **Layout (`ErrorState.astro`):** dark-only, no motion, no photos: centred column over `--paper` with the colophon's soft accent wash; 44px `SunSeal`; `.eyebrow` `Error <code>`; oversized serif code numeral (`clamp(--text-56, 18vw, --text-160)`, `aria-hidden`); formal `<h1 id="error-title" class="section-title">` status title (`--measure-narrow`); one playful `--ink-soft` message; 44px `Button` "All galleries" (`←` `Icon`); small `.meta` "Dawnpedia · photo diaries" credit. `min-height: 100dvh`, fits 320px, all colours from existing AA tokens. BaseLayout's first-load glow still frames the page then fades (static under reduced motion).
+- **Hosting:** `wrangler.jsonc` sets `assets.not_found_handling: "404-page"` so Cloudflare serves `404.html` with HTTP 404 for unknown URLs. On a purely static host the `/400/`, `/403/`, … routes exist for completeness/edge mapping and return 200 when opened directly; a Worker/SSR runtime serves `500.html` (or any status page) with its real status code. `astro dev` renders `404.astro` with HTTP 404 for unknown paths.
+
 ## Seed Data (`src/content/galleries/*.md`)
 Ship **27 realistic sample galleries** so the 2D grid and detail pages look rich immediately. All seed imagery is **16:9**: every `coverImage` is `https://picsum.photos/seed/<unique-seed>/1600/900` and every photo `url` is `…/<unique-seed>/1280/720` (10–12 photos per gallery, each with a unique seed). Every photo entry carries `width: 1280` / `height: 720` after its `url`. Each file keeps a distinct title/date/location and a 2-paragraph behind-the-scenes diary story. Keep `sample-shoot.md` ("First Light on the Harbor", 12 photos). All seed content is placeholder material to be replaced by the owner — non-16:9 covers still work (centre-cropped into the 16:9 reel card and full-bleed cover hero; shown whole in the showcase/lightbox at natural ratio).
 
@@ -198,7 +209,7 @@ Every page, component, interaction and piece of content must conform to **WCAG 2
 - Dynamic updates announced via polite live regions; native `<dialog>` for modal lightbox focus handling.
 
 ### 5. Verification Checklist (run before calling work done)
-1. `npm run check` (0 errors/warnings/hints) and `npm run build` (28 pages: homepage + 27 galleries); `npm run check:spacing` passes.
+1. `npm run check` (0 errors/warnings/hints) and `npm run build` (42 pages: homepage + 27 galleries + 14 error pages); `npm run check:spacing` passes.
 2. Contrast: check any new colour pairings (≥ 4.5:1 text; ≥ 3:1 non-text); cover info legibility over bright/white mock covers; card tag legibility over a white cover.
 3. Dark-only: no `[data-theme-toggle]`, no `data-theme` attribute, `body` background `rgb(21, 18, 16)` on homepage and gallery pages; `meta[name=theme-color]` `#151210`; no theme flash.
 4. Homepage first load (uncached, delayed covers): `.reel` is `.is-booting.is-loading`, preload bar visible with intermediate `%` and fill progress, first-load ember glow visible above the loader; once covers settle → `.reel.is-live`, loader hidden, `html.page-loading` removed, glow faded. Cached/fast covers: `.is-live` without the preload bar ever showing. No horizontal page overflow; body scroll locked while live.
@@ -210,6 +221,7 @@ Every page, component, interaction and piece of content must conform to **WCAG 2
 10. Reduced motion: `prefers-reduced-motion: reduce` → no `.is-booting`/`.is-loading`/`.is-live`, no loader/HUD, static responsive grid of 27 tabbable links, page scrolls, card click navigates; glow static then removed. No JS: same static grid, native links. Glow on gallery pages appears during cover load and is removed at window load.
 11. Gallery page: full-screen cover hero with info bottom-left + "Scroll ↓" cue, fixed nav transparent→solid, weighted scroll to `#frames` (holds ~150ms), showcase `01 / 13` with `Cover - …` / `Frame NN - …` captions (active `--ink-soft`, inactive `--muted`), carousel next/prev, lightbox open/arrows/Escape/backdrop, colophon links, dark tokens throughout, no toggle top-right, nav height ≥70px, no overflow at 320px.
 12. Zero console/page errors.
+13. Error pages: unknown path renders `404.astro` with HTTP 404 in `astro dev`; `dist/404.html`, `dist/500.html` and `/400/` … status routes build (42 pages total); each has one `h1`, `meta[name=robots][content=noindex]`, `.page--error`, no ClientRouter/persisted placeholder, a working 44px "All galleries" -> `/`, fits 320px, and uses only `--space-*`/`--text-*` tokens.
 
 ## Deliverables
 1. Keep all files clean with zero TypeScript errors (`astro check`) and zero accessibility violations under the checklist above. Run `npm run check:spacing` (4px-grid rem tokens only) alongside `npm run check` and `npm run build`.

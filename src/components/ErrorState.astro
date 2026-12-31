@@ -1,0 +1,108 @@
+---
+/**
+ * Standalone error page body shared by 404.astro, 500.astro and [status].astro.
+ * Dark-only, photo-free, no motion: SunSeal + "Error <code>" label, oversized
+ * code, formal status title, one playful sentence and the single "All galleries" action.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import SunSeal from './SunSeal.astro';
+import { ERROR_PAGES, type ErrorCode } from '../lib/errors';
+
+interface Props {
+  code: ErrorCode;
+}
+
+const { code } = Astro.props;
+const { title, message } = ERROR_PAGES[code];
+---
+
+<section class="error-stage" aria-labelledby="error-title">
+  <div class="error-stage__inner">
+    <SunSeal class="error-stage__seal" />
+    <p class="eyebrow error-stage__eyebrow">Error {code}</p>
+    <p class="error-stage__code" aria-hidden="true">{code}</p>
+    <h1 id="error-title" class="section-title error-stage__title">{title}</h1>
+    <p class="error-stage__message">{message}</p>
+    <div class="error-stage__actions">
+      <Button href="/" data-astro-reload>
+        <Icon name="arrow-left" />
+        <span>All galleries</span>
+      </Button>
+    </div>
+    <p class="meta error-stage__credit">Dawnpedia <span aria-hidden="true">·</span> photo diaries</p>
+  </div>
+</section>
+
+<style>
+  .error-stage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-48) var(--gutter);
+    background:
+      radial-gradient(var(--space-640) var(--space-320) at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
+      var(--paper);
+  }
+
+  .error-stage__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    max-width: var(--space-640);
+    text-align: center;
+  }
+
+  :global(.error-stage__seal) {
+    display: block;
+    width: var(--space-44);
+    height: var(--space-44);
+    margin-bottom: var(--space-16);
+    filter: var(--shadow-seal);
+  }
+
+  .error-stage__eyebrow {
+    margin-bottom: var(--space-8);
+  }
+
+  .error-stage__code {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-56), 18vw, var(--text-160));
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .error-stage__title {
+    max-width: var(--measure-narrow);
+    font-size: clamp(var(--text-20), 2.4vw, var(--text-28));
+    line-height: 1.12;
+  }
+
+  .error-stage__message {
+    max-width: var(--measure-narrow);
+    margin-top: var(--space-12);
+    color: var(--ink-soft);
+    font-size: var(--text-16);
+    text-wrap: pretty;
+  }
+
+  .error-stage__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-10);
+    margin-top: var(--space-24);
+  }
+
+  .error-stage__credit {
+    margin-top: var(--space-32);
+  }
+</style>

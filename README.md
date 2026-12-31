@@ -43,10 +43,12 @@ src/
 │   ├── GalleryNav.astro          # Transparent-over-cover → solid gallery nav
 │   ├── CoverHero.astro           # Full-bleed cover + info + scroll cue
 │   ├── DiaryStory.astro          # "The story" section + Markdown body styles
-│   └── GalleryColophon.astro     # Credits, meta and All galleries / Back to top links
+│   ├── GalleryColophon.astro     # Credits, meta and All galleries / Back to top links
+│   └── ErrorState.astro          # Standalone error page body shared by 404 / 500 / status routes
 ├── lib/
 │   ├── format.ts                 # pad2, formatGalleryDate, frameCount, galleryTag
-│   └── types.ts                  # Shared ReelGallery type
+│   ├── types.ts                  # Shared ReelGallery type
+│   └── errors.ts                 # Error copy + status code lists
 ├── scripts/
 │   ├── reel.ts                   # Homepage controller: preload bar, static→plane upgrade, HUD, zoom → navigate, SPA lifecycle
 │   ├── grid-scene.ts             # 2D torus plane: tile layout/wrap, drag+inertia, wheel, keyboard lattice, active cover, resize
@@ -65,6 +67,9 @@ src/
 │   └── BaseLayout.astro          # Minimal shell: skip link + <main>, metadata, first-load glow, global styles
 ├── pages/
 │   ├── index.astro               # Visually-hidden h1 + JSON payload + <InfiniteReel>
+│   ├── 404.astro                 # Status page → dist/404.html
+│   ├── 500.astro                 # Status page → dist/500.html
+│   ├── [status].astro            # Prerendered status routes: /400/, /403/, …
 │   └── gallery/
 │       └── [slug].astro          # Composition: GalleryNav → CoverHero → PhotoShowcase → DiaryStory → GalleryColophon
 └── styles/
@@ -170,6 +175,12 @@ The full policy lives in [`AGENTS.md`](./AGENTS.md#accessibility--wcag-complianc
 - **Contrast:** grid card text over the bottom ink gradient, HUD pill over any tile, cover info over the bottom-left vignette; showcase captions 8.4:1 active / ≥ 5.3:1 inactive; controls/focus rings ≥ 3:1.
 - **Targets:** every control (HUD Prev/Next, cover scroll cue, nav back link, lightbox controls, carousel buttons, colophon pills, skip link) is ≥ 44×44 CSS px; the live grid stage uses `touch-action: none`, controls use `touch-action: manipulation`.
 - **Semantics:** `<h1>` per page (visually hidden on the homepage; visible on the cover hero for gallery pages), gallery page heading order `h1 → h2 The frames → h2 The story`, labelled grid/carousel regions, live status for the active project (`Project N of 27: title. tag`) and counters, brand mark a labelled `role="img"` with no controls, labelled "Open photo: …" showcase buttons, `<figure>/<figcaption>` on showcase slides.
+
+## Error pages
+
+Every status page shares one dark-only layout (`src/components/ErrorState.astro`) and one copy map (`src/lib/errors.ts`): 400, 401, 403, 404, 405, 408, 410, 413, 414, 429, 500, 502, 503, 504. `404.astro` and `500.astro` build to `404.html` and `500.html`; the rest are prerendered at `/400/`, `/403/`, … by `[status].astro`. Each page is standalone (no ClientRouter, no persisted reel placeholder, `noindex`) with a single 44px "All galleries" button back to `/`.
+
+`wrangler.jsonc` sets `assets.not_found_handling: "404-page"` so Cloudflare Workers Static Assets serves `404.html` with an HTTP 404 for unknown URLs. On a static host, the other status routes are for completeness/edge mapping and return 200 when opened directly; a Worker or SSR runtime can serve `500.html` (or any status page) with its real status code. In `astro dev`, unknown URLs render `404.astro` with HTTP 404.
 
 ## Replacing the seed galleries
 

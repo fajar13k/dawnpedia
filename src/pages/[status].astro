@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorState from '../components/ErrorState.astro';
+import { ERROR_PAGES, ROUTED_ERROR_CODES, type ErrorCode } from '../lib/errors';
+
+/* Dedicated Astro status pages (404, 500) live in 404.astro / 500.astro; every
+   other status in the copy map gets its own prerendered route (/400/, /403/, …). */
+export const getStaticPaths = (() =>
+  ROUTED_ERROR_CODES.map((code) => ({
+    params: { status: String(code) },
+    props: { code },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  code: ErrorCode;
+}
+
+const { code } = Astro.props;
+const { title, message } = ERROR_PAGES[code];
+---
+
+<BaseLayout title={`${title} (${code})`} description={message} variant="error" noindex>
+  <ErrorState code={code} />
+</BaseLayout>

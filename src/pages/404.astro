@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorState from '../components/ErrorState.astro';
+import { ERROR_PAGES, type ErrorCode } from '../lib/errors';
+
+/* Astro builds this special route to /404.html; static hosts serve it (with a
+   404 status) for unknown URLs. */
+const code: ErrorCode = 404;
+const { title, message } = ERROR_PAGES[code];
+---
+
+<BaseLayout title={`${title} (${code})`} description={message} variant="error" noindex>
+  <ErrorState code={code} />
+</BaseLayout>

@@ -6,15 +6,23 @@ import Button from '../components/Button.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** Page shell: `home` keeps the live reel, `gallery` keeps the persisted reel
+   *  placeholder, `error` is standalone (no router, no placeholder). */
+  variant?: 'home' | 'gallery' | 'error';
+  /** Ask search engines not to index the page (error pages). */
+  noindex?: boolean;
 }
 
 const {
   title = 'Dawnpedia',
   description = 'Photography portfolios and field notes — long walks, early light, and the stories behind the frames.',
+  variant = Astro.url.pathname === '/' ? 'home' : 'gallery',
+  noindex = false,
 } = Astro.props;
 
 const fullTitle = title === 'Dawnpedia' ? title : `${title} — Dawnpedia`;
-const isHome = Astro.url.pathname === '/';
+const isHome = variant === 'home';
+const pageClass = isHome ? 'page--home' : variant === 'error' ? 'page--error' : 'page--gallery';
 ---
 
 <!doctype html>
@@ -25,13 +33,14 @@ const isHome = Astro.url.pathname === '/';
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#151210" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://picsum.photos" crossorigin />
-    <ClientRouter />
+    {variant !== 'error' && <ClientRouter />}
     <script is:inline>
       (function () {
         var root = document.documentElement;
@@ -49,7 +58,7 @@ const isHome = Astro.url.pathname === '/';
       })();
     </script>
   </head>
-  <body class:list={['page', isHome ? 'page--home' : 'page--gallery']}>
+  <body class:list={['page', pageClass]}>
     <Button href="#main-content" variant="ink" class="skip-link">Skip to main content</Button>
 
     <main id="main-content" tabindex="-1">
@@ -60,7 +69,7 @@ const isHome = Astro.url.pathname === '/';
       /* Persisted homepage grid host placeholder: keeps the live 2D grid
          mounted (and hidden) while a gallery page is open, so returning home
          resumes the exact same grid position without re-hydration or a loader. */
-      !isHome && (
+      variant === 'gallery' && (
         <div
           class="home-reel-host home-reel-host--placeholder"
           transition:persist="home-reel"

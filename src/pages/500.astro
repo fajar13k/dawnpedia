@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorState from '../components/ErrorState.astro';
+import { ERROR_PAGES, type ErrorCode } from '../lib/errors';
+
+/* Astro builds this special route to /500.html (used by the dev server and by
+   adapter/SSR runtimes for uncaught errors). */
+const code: ErrorCode = 500;
+const { title, message } = ERROR_PAGES[code];
+---
+
+<BaseLayout title={`${title} (${code})`} description={message} variant="error" noindex>
+  <ErrorState code={code} />
+</BaseLayout>
