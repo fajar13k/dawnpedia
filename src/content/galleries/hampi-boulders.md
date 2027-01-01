@@ -2,6 +2,11 @@
 title: Boulders & Bells
 date: 2026-05-17
 location: "Hampi, Karnataka"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Hampi, Karnataka"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-hampi-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-hampi-01/1280/720"

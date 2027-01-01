@@ -2,6 +2,11 @@
 title: Stone and Sun, Gwalior
 date: 2026-09-19
 location: "Gwalior, Madhya Pradesh"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Gwalior, Madhya Pradesh"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-gwalior-fort-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-gwalior-fort-01/1280/720"

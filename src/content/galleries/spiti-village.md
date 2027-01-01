@@ -2,6 +2,11 @@
 title: Winter Light in Spiti
 date: 2026-03-02
 location: "Kaza, Himachal Pradesh"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Kaza, Himachal Pradesh"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-spiti-village-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-spiti-village-01/1280/720"

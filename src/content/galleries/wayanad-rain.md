@@ -2,6 +2,11 @@
 title: Rain on the Wayanad Road
 date: 2026-04-21
 location: "Wayanad, Kerala"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Wayanad, Kerala"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-wayanad-rain-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-wayanad-rain-01/1280/720"

@@ -2,6 +2,11 @@
 title: Mist Over Munnar
 date: 2025-11-21
 location: "Munnar, Kerala"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Munnar, Kerala"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-munnar-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-munnar-01/1280/720"

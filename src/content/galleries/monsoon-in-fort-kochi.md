@@ -2,6 +2,11 @@
 title: Monsoon, Fort Kochi
 date: 2026-07-19
 location: "Fort Kochi, Kerala"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Fort Kochi, Kerala"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-monsoon-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-monsoon-01/1280/720"

@@ -2,6 +2,11 @@
 title: Dust & Diesel
 date: 2026-03-14
 location: "Jaisalmer, Rajasthan"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Jaisalmer, Rajasthan"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-desert-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-desert-01/1280/720"

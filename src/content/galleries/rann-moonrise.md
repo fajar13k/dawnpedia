@@ -2,6 +2,11 @@
 title: Moonrise on the Salt Flats
 date: 2026-11-24
 location: "Dhordo, Gujarat"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Dhordo, Gujarat"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-rann-moonrise-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-rann-moonrise-01/1280/720"

@@ -2,6 +2,11 @@
 title: Tram Lines & Tea Stalls
 date: 2025-10-09
 location: "Kolkata, West Bengal"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Kolkata, West Bengal"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kolkata-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-kolkata-01/1280/720"

@@ -2,6 +2,11 @@
 title: Coffee Bloom
 date: 2026-04-06
 location: "Chikmagalur, Karnataka"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Chikmagalur, Karnataka"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-chikmagalur-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-chikmagalur-01/1280/720"

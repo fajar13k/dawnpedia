@@ -352,6 +352,50 @@ const total = labelledPhotos.length;
 
   const initialized = new WeakSet<Element>();
 
+  /* Safety net: `width`/`height` in frontmatter are only aspect-ratio hints.
+     If a declared ratio disagrees with the loaded image's true natural ratio
+     (stale metadata, hand-edited URL, mixed/portrait frames), correct the
+     slide box to the real ratio so the photo is never letterboxed or cropped. */
+  const RATIO_TOLERANCE = 0.01;
+
+  const correctSlideRatio = (slide: HTMLElement, img: HTMLImageElement): boolean => {
+    const naturalWidth = img.naturalWidth;
+    const naturalHeight = img.naturalHeight;
+    if (!naturalWidth || !naturalHeight) return false;
+
+    const declaredWidth = Number.parseFloat(slide.style.getPropertyValue('--w'));
+    const declaredHeight = Number.parseFloat(slide.style.getPropertyValue('--h'));
+    if (!(declaredWidth > 0 && declaredHeight > 0)) return false;
+
+    const declaredRatio = declaredWidth / declaredHeight;
+    const naturalRatio = naturalWidth / naturalHeight;
+    if (Math.abs(naturalRatio - declaredRatio) / declaredRatio <= RATIO_TOLERANCE) return false;
+
+    slide.style.setProperty('--w', String(naturalWidth));
+    slide.style.setProperty('--h', String(naturalHeight));
+    img.setAttribute('width', String(naturalWidth));
+    img.setAttribute('height', String(naturalHeight));
+    return true;
+  };
+
+  const guardSlideRatios = (track: HTMLElement, onCorrected: () => void) => {
+    track.querySelectorAll<HTMLElement>('.shot--ratio').forEach((slide) => {
+      const img = slide.querySelector<HTMLImageElement>('.shot__button img');
+      if (!img) return;
+      if (img.complete && img.naturalWidth > 0) {
+        if (correctSlideRatio(slide, img)) onCorrected();
+        return;
+      }
+      img.addEventListener(
+        'load',
+        () => {
+          if (correctSlideRatio(slide, img)) onCorrected();
+        },
+        { once: true },
+      );
+    });
+  };
+
   const bootShowcases = () => {
     document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
       if (initialized.has(root)) return;
@@ -374,7 +418,7 @@ const total = labelledPhotos.length;
       const lightbox = createLightbox(dialog, photos);
       if (!lightbox) return;
 
-      createSnapCarousel({
+      const carousel = createSnapCarousel({
         keyRoot: carouselEl,
         track,
         prev: root.querySelector<HTMLButtonElement>('[data-carousel-prev]'),
@@ -389,6 +433,8 @@ const total = labelledPhotos.length;
         },
         onActivate: (index, button) => lightbox.open(index, button),
       });
+
+      if (carousel) guardSlideRatios(track, () => carousel.refresh(false));
     });
   };
 

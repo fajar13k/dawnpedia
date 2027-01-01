@@ -2,12 +2,40 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+/* A credit can be a plain name ("fajar13k") or a linked person
+   ({ name: "Wira", url: "https://www.instagram.com/songfulseal34" }).
+   Credit links accept an absolute http(s) URL or a site-relative path. */
+const creditUrl = z
+  .string()
+  .refine((value) => {
+    if (value.startsWith('/') && !value.startsWith('//')) return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Credit link must be an http(s) URL or a site path starting with /');
+
+const creditPerson = z.union([
+  z.string().min(1),
+  z.object({ name: z.string().min(1), url: creditUrl }),
+]);
+
 const galleries = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/galleries' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
     location: z.string().optional(),
+    /* Gallery credits (top-level frontmatter keys).
+       photographer + category are required; assistants may be empty (solo
+       shoots); venue is optional when the owner prefers not to reveal it. */
+    photographer: creditPerson,
+    assistants: z.array(creditPerson).default([]),
+    talents: z.array(creditPerson).default([]),
+    venue: z.string().optional(),
+    category: z.enum(['Private', 'Event', 'Passion']),
     coverImage: z.url(),
     photos: z.array(
       z.object({

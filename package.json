@@ -11,6 +11,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "generate:frontmatter": "node scripts/generate-frontmatter.mjs",
+    "sync:dimensions": "node scripts/sync-dimensions.mjs",
+    "check:dimensions": "node scripts/sync-dimensions.mjs --check",
     "check:spacing": "node scripts/check-spacing.mjs"
   },
   "dependencies": {
@@ -18,6 +20,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "image-size": "^2.4.0",
     "typescript": "^6.0.3"
   }
 }

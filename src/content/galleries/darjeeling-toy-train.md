@@ -2,6 +2,11 @@
 title: The Toy Train Diaries
 date: 2026-02-28
 location: "Darjeeling, West Bengal"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Darjeeling, West Bengal"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-darjeeling-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-darjeeling-01/1280/720"

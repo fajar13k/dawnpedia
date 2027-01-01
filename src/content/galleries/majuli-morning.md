@@ -2,6 +2,11 @@
 title: A Boat to Majuli
 date: 2026-10-28
 location: "Majuli, Assam"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Majuli, Assam"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-majuli-morning-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-majuli-morning-01/1280/720"

@@ -2,6 +2,11 @@
 title: Goa, Off Season
 date: 2026-06-02
 location: "Panjim, Goa"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Panjim, Goa"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-goa-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-goa-01/1280/720"

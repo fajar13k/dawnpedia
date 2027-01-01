@@ -15,17 +15,20 @@ npm install
 npm run dev       # http://localhost:4321
 npm run check     # astro check (TypeScript + templates)
 npm run check:spacing # guard: spacing/type must use rem --space-*/--text-* tokens (4px grid)
+npm run sync:dimensions # read real photo dimensions from URLs and fix width/height in every gallery
+npm run check:dimensions # verify width/height against the live images without writing
 npm run build     # static production build to ./dist
 npm run preview   # serve the production build locally
 ```
 
-Dependencies: `astro` only (plus `@astrojs/check` + `typescript` for dev). The 2D grid, preload bar and transitions are hand-written DOM/CSS/TypeScript.
+Dependencies: `astro` only (plus `@astrojs/check`, `typescript` and `image-size` for dev). The 2D grid, preload bar and transitions are hand-written DOM/CSS/TypeScript.
 
 ## Project structure
 
 ```text
 scripts/
-├── generate-frontmatter.mjs      # CLI: folder of images + R2 base URL → YAML `photos:` block
+├── generate-frontmatter.mjs      # CLI: folder of images + R2 base URL → YAML `photos:` block (with real width/height)
+├── sync-dimensions.mjs           # Reads remote photos[].url dimensions and writes width/height back into gallery frontmatter
 └── check-spacing.mjs             # Guard: all CSS spacing/type must use --space-*/--text-* rem tokens
 src/
 ├── components/
@@ -82,7 +85,7 @@ Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-sy
 
 - **Tokens (`src/styles/global.css`):** the dark ink palette (`--paper`, `--paper-raised`, `--ink*`, `--muted`, `--line`, `--accent*`), fixed on-media colours (`--on-photo*`, `--peach`, `--ember`, `--glass-*`, `--viewer-surface`, `--badge-*`), elevation (`--shadow-card`, `--shadow-float`, `--shadow-seal`, `--shadow-nav`, …), focus (`--focus-ring`, `--focus-ring-offset`), controls (`--control-size: 44px`, `--transition-control`, `--transition-lift`), radii (`--radius-pill`, `--radius-card`, `--radius-photo`, `--radius-tile`), layout (`--scroll-offset`, `--measure-prose`, `--measure-narrow`, `--reveal-step`), the first-load glow palette (`--page-glow-*`) and a `--z-*` layering scale.
 - **Primitives:** `.btn` (variants `--paper`, `--dark`, `--viewer`, `--ink`, `--ghost`; shapes `--round`; `--lift` hover scale) covers every button/action link; `.eyebrow`, `.meta` / `.meta--sm`, `.section-title` cover repeated type; `.media-badge` the index-pill primitive; `.skeleton` the bare shimmer block. One global `:focus-visible` rule draws every focus ring from `--focus-ring`.
-- **Components:** `Button.astro` (forwards `data-*`/`aria-*`/legacy classes), `Icon.astro`, `SunSeal.astro`, `MetaLine.astro`, plus small feature components for the homepage grid (`ReelGrid`, `ReelBrand`, `ReelHud`, `ReelLoader`), gallery (`GalleryNav`, `CoverHero`, `DiaryStory`, `GalleryColophon`) and viewer (`PhotoLightbox`, `PhotoShowcase`).
+- **Components:** `Button.astro` (forwards `data-*`/`aria-*`/legacy classes), `Icon.astro`, `SunSeal.astro`, `MetaLine.astro`, plus small feature components for the homepage grid (`ReelGrid`, `ReelBrand`, `ReelHud`, `ReelLoader`), gallery (`GalleryNav`, `CoverHero`, `DiaryStory`, `GalleryCredits`, `GalleryColophon`) and viewer (`PhotoLightbox`, `PhotoShowcase`).
 - **Helpers:** `lib/format.ts` (`pad2`, `formatGalleryDate`, `frameCount`, `galleryTag`), `scripts/lifecycle.ts` (`onPageLoad`) and `scripts/motion.ts` (`prefersReducedMotion`).
 
 ## Adding a gallery
@@ -95,6 +98,13 @@ Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-sy
    title: First Light on the Harbor
    date: 2026-11-08
    location: "Kochi, Kerala"          # optional
+   photographer: "fajar13k"           # required — shown in Credits
+   assistants:                       # optional; [] for solo shoots — plain names or linked people
+     - name: "Wira"
+       url: "https://www.instagram.com/songfulseal34"
+   talents: []                        # optional; cosplayers/models shown in the frames (same linked shape)
+   venue: "Fort Kochi Jetty"          # optional — omit to keep the venue private
+   category: "Passion"                # required — Private | Event | Passion
    coverImage: "https://media.example.com/galleries/kochi/cover.webp"
    photos:
      - url: "https://media.example.com/galleries/kochi/frame-01.webp"
@@ -106,7 +116,14 @@ Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-sy
    ```
 
    - **Cover = 16:9.** The cover is the homepage grid card (16:9, centre-cropped, title + tag overlay), opens the gallery page as a full-bleed edge-to-edge hero (`object-fit: cover`, minimal vignette + info bottom-left), and is the first slide of "The frames" showcase/lightbox (shown whole there). Export it 16:9 (e.g. 2400×1350 WebP).
-   - **Photos keep their own shape.** The showcase carousel shows photos at their natural aspect ratio — 16:9 seed photos are 1280×720, but portrait, square or panorama uploads render as-is, never cropped. Supplying matching `width`/`height` lets the slide reserve that ratio before the image loads; never put wrong dimensions (omit instead and the media sizes itself on load).
+   - **Credits.** `photographer` and `category` are required (`category` must be `Private`, `Event` or `Passion`); `assistants` and `talents` are lists that may be empty (each renders only when non-empty, with every person on its own full-width line). `venue` is optional — leave it out and the Venue row does not render. A "Credits" block appears after the story, before the colophon.
+   - **Linking credits:** each person can be a plain name (`"Wira"`) or an object `{ name, url }` whose `url` is an `http(s)` link (opens in a new tab with a screen-reader hint) or a site path such as `/gallery/...`. The same shape works for `photographer`, `assistants`, and `talents`, e.g.:
+     ```yaml
+     photographer:
+       name: "fajar13k"
+       url: "https://www.instagram.com/…"
+     ```
+   - **Photos keep their own shape.** The showcase carousel shows photos at their natural aspect ratio — the 16:9 seed photos are 1280×720, but portrait, square or panorama uploads render as-is, never cropped. Supplying matching `width`/`height` lets the slide reserve that ratio before the image loads; never put wrong dimensions (omit instead and the media sizes itself on load — and if a declared ratio ever disagrees with the loaded image, `PhotoShowcase` corrects the slide box at runtime). Run `npm run sync:dimensions` to fill or fix every gallery's `width`/`height` from the actual image files.
 3. Write the diary story as ordinary Markdown below the frontmatter. It opens immediately after the cover on `/gallery/<slug>/`.
 4. Upload the exported images to your R2 bucket under a matching prefix and reference their public URLs.
 
@@ -120,10 +137,23 @@ node scripts/generate-frontmatter.mjs ~/Exports/kochi-harbor \
 - Scans the folder (non-recursive) for `.jpg .jpeg .png .webp .avif .tif .tiff`, natural-sorted.
 - URI-encodes filenames and joins them onto the base URL.
 - Prints a ready-to-paste YAML `photos:` array to stdout (messages to stderr, so `... > photos.yml` works too).
+- Reads each local file's real pixel dimensions and emits `width` / `height` automatically (never a guessed 16:9).
 - Starter `alt` text is derived from the filename — edit it to be descriptive.
-- Pass `--captions` to also emit an empty `caption: ""` line per photo. (`width`/`height` are optional — add them if you want the ratio reserved before load.)
+- Pass `--captions` to also emit an empty `caption: ""` line per photo.
 
 Also available as `npm run generate:frontmatter -- <image-dir> <r2-base-url>`.
+
+If you paste photo URLs into a gallery by hand, or replace images on R2 after upload, sync the dimensions against the live files:
+
+```bash
+npm run sync:dimensions            # rewrites width/height in every src/content/galleries/*.md
+npm run check:dimensions           # verify only (exit 1 on mismatch/failure)
+node scripts/sync-dimensions.mjs src/content/galleries/sumeru-project.md   # one file
+```
+
+- Fetches only the first bytes of each image URL, reads its intrinsic size, and writes `width` + `height` into the matching photo entry (inserting them if missing).
+- Handles any aspect ratio — landscape, portrait, square, panorama.
+- `--check` reports missing, mismatched or unreachable images without modifying files, so it can run in CI before deploy.
 
 ## Notes on Astro 7 specifics
 

@@ -2,6 +2,11 @@
 title: Sunrise at Konark
 date: 2026-08-08
 location: "Konark, Odisha"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Konark, Odisha"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-konark-sunrise-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-konark-sunrise-01/1280/720"

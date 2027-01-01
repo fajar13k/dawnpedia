@@ -1,0 +1,159 @@
+---
+/* Gallery credits: photographer, assistants, talents, venue, category.
+   Rendered between "The story" and the colophon. Assistants and talents may
+   be empty; venue is optional. A person can be a plain name or a linked
+   `{ name, url }` entry — external links open in a new tab and announce it. */
+type CreditPerson = string | { name: string; url: string };
+type CreditLink = { name: string; url?: string };
+
+interface Props {
+  photographer: CreditPerson;
+  assistants?: CreditPerson[];
+  talents?: CreditPerson[];
+  venue?: string;
+  category: string;
+}
+
+const { photographer, assistants = [], talents = [], venue, category } = Astro.props;
+
+const toCreditLink = (person: CreditPerson): CreditLink | null => {
+  if (typeof person === 'string') {
+    const name = person.trim();
+    return name ? { name } : null;
+  }
+  const name = person.name.trim();
+  if (!name) return null;
+  return { name, url: person.url.trim() };
+};
+
+const cleanAssistants = assistants.map(toCreditLink).filter((person): person is CreditLink => person !== null);
+const cleanTalents = talents.map(toCreditLink).filter((person): person is CreditLink => person !== null);
+const cleanPhotographer = toCreditLink(photographer);
+const cleanVenue = typeof venue === 'string' ? venue.trim() : '';
+const cleanCategory = category.trim();
+
+const isExternal = (url: string): boolean => /^https?:\/\//i.test(url);
+
+type CreditRow =
+  | { label: string; kind: 'people'; people: CreditLink[] }
+  | { label: string; kind: 'text'; text: string };
+
+const rows: CreditRow[] = [
+  ...(cleanPhotographer ? [{ label: 'Photographer', kind: 'people' as const, people: [cleanPhotographer] }] : []),
+  ...(cleanAssistants.length > 0 ? [{ label: 'Assistants', kind: 'people' as const, people: cleanAssistants }] : []),
+  ...(cleanTalents.length > 0 ? [{ label: 'Talents', kind: 'people' as const, people: cleanTalents }] : []),
+  ...(cleanVenue ? [{ label: 'Venue', kind: 'text' as const, text: cleanVenue }] : []),
+  { label: 'Category', kind: 'text', text: cleanCategory },
+];
+---
+
+<section class="credits" id="credits" aria-labelledby="credits-title">
+  <div class="container">
+    <div class="credits__inner" data-reveal>
+      <h2 class="section-title credits__title" id="credits-title">Credits</h2>
+      <dl class="credits__list">
+        {
+          rows.map((row) => (
+            <div class="credits__row">
+              <dt class="meta credits__label">{row.label}</dt>
+              <dd class="credits__value">
+                {row.kind === 'people' ? (
+                  row.people.map((person) => (
+                    <span class="credits__person">
+                      {person.url ? (
+                        <a
+                          class="credits__link"
+                          href={person.url}
+                          target={isExternal(person.url) ? '_blank' : undefined}
+                          rel={isExternal(person.url) ? 'noopener noreferrer' : undefined}
+                        >
+                          {person.name}
+                          {isExternal(person.url) && <span class="visually-hidden"> (opens in a new tab)</span>}
+                        </a>
+                      ) : (
+                        person.name
+                      )}
+                    </span>
+                  ))
+                ) : (
+                  row.text
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .credits {
+    /* Tighter than --section-gap so Credits reads as the story's closing note. */
+    margin-top: clamp(var(--space-24), 3vw, var(--space-40));
+    padding-block: clamp(var(--space-16), 1.6vw, var(--space-24)) 0;
+    scroll-margin-top: var(--scroll-offset);
+  }
+
+  .credits__inner {
+    max-width: var(--measure-prose);
+    margin-inline: auto;
+  }
+
+  .credits__title {
+    margin: 0 0 var(--space-14);
+    font-size: clamp(var(--text-20), 2.2vw, var(--text-28));
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+
+  .credits__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+  }
+
+  .credits__row {
+    display: grid;
+    grid-template-columns: minmax(var(--space-80), var(--space-112)) minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: baseline;
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--line);
+  }
+
+  .credits__label {
+    margin: 0;
+  }
+
+  .credits__value {
+    margin: 0;
+    font-size: var(--text-16);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  /* Every talent/assistant/photographer occupies its own full line. */
+  .credits__person {
+    display: block;
+  }
+
+  .credits__person + .credits__person {
+    margin-top: var(--space-4);
+  }
+
+  .credits__link {
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: color 0.2s var(--ease-out);
+  }
+
+  .credits__link:hover {
+    color: var(--ink);
+  }
+</style>

@@ -2,6 +2,11 @@
 title: White Desert, Kutch
 date: 2025-12-05
 location: "Kutch, Gujarat"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Kutch, Gujarat"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kutch-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-kutch-01/1280/720"

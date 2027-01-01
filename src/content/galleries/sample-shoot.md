@@ -2,6 +2,11 @@
 title: First Light on the Harbor
 date: 2026-11-08
 location: "Kochi, Kerala"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Kochi, Kerala"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-harbor-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-harbor-01/1280/720"

@@ -2,6 +2,11 @@
 title: Lakeside, Udaipur
 date: 2026-09-03
 location: "Udaipur, Rajasthan"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Udaipur, Rajasthan"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-udaipur-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-udaipur-01/1280/720"

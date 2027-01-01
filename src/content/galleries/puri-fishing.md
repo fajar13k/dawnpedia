@@ -2,6 +2,11 @@
 title: Fishing Boats at Puri
 date: 2026-05-05
 location: "Puri, Odisha"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Puri, Odisha"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-puri-fishing-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-puri-fishing-01/1280/720"

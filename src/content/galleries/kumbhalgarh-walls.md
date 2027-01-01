@@ -2,6 +2,11 @@
 title: Along the Kumbhalgarh Walls
 date: 2026-07-27
 location: "Rajsamand, Rajasthan"
+photographer: "fajar13k"
+assistants: []
+talents: []
+venue: "Rajsamand, Rajasthan"
+category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kumbhalgarh-walls-cover/1600/900"
 photos:
   - url: "https://picsum.photos/seed/dawn-kumbhalgarh-walls-01/1280/720"
