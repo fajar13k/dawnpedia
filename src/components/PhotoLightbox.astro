@@ -1,6 +1,14 @@
 ---
 import Button from './Button.astro';
 import Icon from './Icon.astro';
+
+interface Props {
+  /** First project link in the photo set; when absent the anchor is not
+      rendered at all (a hidden anchor without href is flagged by SEO audits). */
+  projectHref?: string | null;
+}
+
+const { projectHref = null } = Astro.props;
 ---
 
 <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
@@ -21,10 +29,14 @@ import Icon from './Icon.astro';
         <span data-lightbox-caption hidden></span>
         <span class="meta lightbox-counter" data-lightbox-counter></span>
       </figcaption>
-      <Button as="a" variant="viewer" class="lightbox-link" data-lightbox-link hidden>
-        <span>Open project</span>
-        <Icon name="arrow-right" />
-      </Button>
+      {
+        projectHref && (
+          <Button as="a" href={projectHref} variant="viewer" class="lightbox-link" data-lightbox-link hidden>
+            <span>Open project</span>
+            <Icon name="arrow-right" />
+          </Button>
+        )
+      }
     </figure>
 
     <Button variant="viewer" shape="round" lift data-lightbox-next aria-label="Next photo">

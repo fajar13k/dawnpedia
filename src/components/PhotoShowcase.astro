@@ -10,6 +10,7 @@ interface Photo {
   caption?: string;
   width?: number;
   height?: number;
+  href?: string;
 }
 
 interface Props {
@@ -42,6 +43,10 @@ const labelledPhotos = photos.map((photo, index) => {
 const photosJson = JSON.stringify(labelledPhotos).replace(/</g, '\\u003c');
 const trackId = `showcase-track-${Math.random().toString(36).slice(2, 8)}`;
 const total = labelledPhotos.length;
+/* The lightbox "Open project" anchor is only rendered when some photo
+   actually carries an href (an anchor without href fails Lighthouse's
+   crawlable-anchors audit even while hidden). */
+const projectHref = labelledPhotos.find((photo) => photo.href)?.href ?? null;
 ---
 
 <section class="showcase" data-showcase aria-label={label} aria-roledescription="carousel">
@@ -69,11 +74,13 @@ const total = labelledPhotos.length;
             <li
               class:list={['shot', { 'shot--ratio': hasDims, 'is-active': index === 0 }]}
               style={hasDims ? `--w:${photo.width};--h:${photo.height}` : undefined}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${index + 1} of ${total}`}
             >
-              <figure class="shot__figure">
+              <figure
+                class="shot__figure"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${index + 1} of ${total}`}
+              >
                 <button
                   type="button"
                   class="shot__button"
@@ -115,7 +122,7 @@ const total = labelledPhotos.length;
   </div>
 
   <script type="application/json" data-showcase-photos set:html={photosJson}></script>
-  <PhotoLightbox />
+  <PhotoLightbox projectHref={projectHref} />
 </section>
 
 <style>

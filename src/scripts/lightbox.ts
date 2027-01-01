@@ -31,7 +31,7 @@ export function createLightbox(dialog: HTMLDialogElement, initialPhotos: Lightbo
   const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
   const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
   const linkEl = dialog.querySelector<HTMLAnchorElement>('[data-lightbox-link]');
-  if (!imgEl || !captionEl || !counterEl || !prevBtn || !nextBtn || !closeBtn || !linkEl) return null;
+  if (!imgEl || !captionEl || !counterEl || !prevBtn || !nextBtn || !closeBtn) return null;
 
   let current = 0;
   let trigger: HTMLElement | null = null;
@@ -49,12 +49,14 @@ export function createLightbox(dialog: HTMLDialogElement, initialPhotos: Lightbo
     captionEl.hidden = caption.length === 0;
     counterEl.textContent = `${current + 1} / ${photos.length}`;
 
-    if (photo.href) {
-      linkEl.href = photo.href;
-      linkEl.hidden = false;
-    } else {
-      linkEl.removeAttribute('href');
-      linkEl.hidden = true;
+    if (linkEl) {
+      if (photo.href) {
+        linkEl.href = photo.href;
+        linkEl.hidden = false;
+      } else {
+        linkEl.removeAttribute('href');
+        linkEl.hidden = true;
+      }
     }
   };
 
