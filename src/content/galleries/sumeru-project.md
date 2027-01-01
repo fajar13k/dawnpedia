@@ -21,7 +21,6 @@ talents:
     url: "https://www.instagram.com/rei.zu"
   - name: "Tiruda (Cyno)"
     url: "https://www.instagram.com/tiruda_fp"
-venue: "Pantai Sayang Heulang, Garut, Indonesia"
 category: "Passion"
 coverImage: "https://media.fajar13k.dev/dawnpedia/galleries/sumeru-project/cover.webp"
 photos:

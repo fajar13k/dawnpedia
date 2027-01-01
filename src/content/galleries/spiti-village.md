@@ -5,7 +5,6 @@ location: "Kaza, Himachal Pradesh"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Kaza, Himachal Pradesh"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-spiti-village-cover/1600/900"
 photos:

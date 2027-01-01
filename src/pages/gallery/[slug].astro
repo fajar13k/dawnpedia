@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { gallery } = Astro.props;
-const { title, date, location, photographer, assistants, talents, venue, category, coverImage, photos } = gallery.data;
+const { title, date, location, photographer, assistants, talents, category, coverImage, photos } = gallery.data;
 const { Content } = await render(gallery);
 
 const { label: dateLabel, iso: dateTime } = formatGalleryDate(date);
@@ -63,7 +63,7 @@ const description = `A photo diary from ${location ?? 'the road'} — ${frames} 
       photographer={photographer}
       assistants={assistants}
       talents={talents}
-      venue={venue}
+      venue={location}
       category={category}
     />
 

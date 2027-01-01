@@ -5,7 +5,6 @@ location: "Tawang, Arunachal Pradesh"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Tawang, Arunachal Pradesh"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-tawang-monastery-cover/1600/900"
 photos:

@@ -5,7 +5,6 @@ location: "Gwalior, Madhya Pradesh"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Gwalior, Madhya Pradesh"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-gwalior-fort-cover/1600/900"
 photos:

@@ -5,7 +5,6 @@ location: "Gokarna, Karnataka"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Gokarna, Karnataka"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-gokarna-cliff-walk-cover/1600/900"
 photos:

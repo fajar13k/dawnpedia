@@ -5,7 +5,6 @@ location: "Puri, Odisha"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Puri, Odisha"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-puri-fishing-cover/1600/900"
 photos:

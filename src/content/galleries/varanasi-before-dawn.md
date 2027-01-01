@@ -5,7 +5,6 @@ location: "Varanasi, Uttar Pradesh"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Varanasi, Uttar Pradesh"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-varanasi-cover/1600/900"
 photos:

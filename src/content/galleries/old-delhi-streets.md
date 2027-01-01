@@ -5,7 +5,6 @@ location: "Delhi"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Delhi"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-delhi-cover/1600/900"
 photos:

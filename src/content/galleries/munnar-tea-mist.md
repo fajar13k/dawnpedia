@@ -5,7 +5,6 @@ location: "Munnar, Kerala"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Munnar, Kerala"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-munnar-cover/1600/900"
 photos:

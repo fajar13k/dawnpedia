@@ -5,7 +5,6 @@ location: "Kolkata, West Bengal"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Kolkata, West Bengal"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kolkata-cover/1600/900"
 photos:

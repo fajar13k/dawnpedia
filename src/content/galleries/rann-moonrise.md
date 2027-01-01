@@ -5,7 +5,6 @@ location: "Dhordo, Gujarat"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Dhordo, Gujarat"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-rann-moonrise-cover/1600/900"
 photos:

@@ -5,7 +5,6 @@ location: "Kochi, Kerala"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Kochi, Kerala"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-harbor-cover/1600/900"
 photos:

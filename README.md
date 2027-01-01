@@ -103,7 +103,6 @@ Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-sy
      - name: "Wira"
        url: "https://www.instagram.com/songfulseal34"
    talents: []                        # optional; cosplayers/models shown in the frames (same linked shape)
-   venue: "Fort Kochi Jetty"          # optional — omit to keep the venue private
    category: "Passion"                # required — Private | Event | Passion
    coverImage: "https://media.example.com/galleries/kochi/cover.webp"
    photos:
@@ -116,7 +115,7 @@ Everything repeated lives once — see [`AGENTS.md` §7](./AGENTS.md#7-design-sy
    ```
 
    - **Cover = 16:9.** The cover is the homepage grid card (16:9, centre-cropped, title + tag overlay), opens the gallery page as a full-bleed edge-to-edge hero (`object-fit: cover`, minimal vignette + info bottom-left), and is the first slide of "The frames" showcase/lightbox (shown whole there). Export it 16:9 (e.g. 2400×1350 WebP).
-   - **Credits.** `photographer` and `category` are required (`category` must be `Private`, `Event` or `Passion`); `assistants` and `talents` are lists that may be empty (each renders only when non-empty, with every person on its own full-width line). `venue` is optional — leave it out and the Venue row does not render. A "Credits" block appears after the story, before the colophon.
+   - **Credits.** `photographer` and `category` are required (`category` must be `Private`, `Event` or `Passion`); `assistants` and `talents` are lists that may be empty (each renders only when non-empty, with every person on its own full-width line). There is no separate venue field: the Credits **Venue** row reuses `location`, and is omitted when `location` is absent. A "Credits" block appears after the story, before the colophon.
    - **Linking credits:** each person can be a plain name (`"Wira"`) or an object `{ name, url }` whose `url` is an `http(s)` link (opens in a new tab with a screen-reader hint) or a site path such as `/gallery/...`. The same shape works for `photographer`, `assistants`, and `talents`, e.g.:
      ```yaml
      photographer:

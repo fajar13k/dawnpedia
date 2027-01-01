@@ -5,7 +5,6 @@ location: "Rajsamand, Rajasthan"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Rajsamand, Rajasthan"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kumbhalgarh-walls-cover/1600/900"
 photos:

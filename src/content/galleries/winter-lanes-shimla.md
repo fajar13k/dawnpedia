@@ -5,7 +5,6 @@ location: "Shimla, Himachal Pradesh"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Shimla, Himachal Pradesh"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-shimla-cover/1600/900"
 photos:

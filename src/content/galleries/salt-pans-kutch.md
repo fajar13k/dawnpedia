@@ -5,7 +5,6 @@ location: "Kutch, Gujarat"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Kutch, Gujarat"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-kutch-cover/1600/900"
 photos:

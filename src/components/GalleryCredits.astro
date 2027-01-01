@@ -1,8 +1,9 @@
 ---
 /* Gallery credits: photographer, assistants, talents, venue, category.
    Rendered between "The story" and the colophon. Assistants and talents may
-   be empty; venue is optional. A person can be a plain name or a linked
-   `{ name, url }` entry — external links open in a new tab and announce it. */
+   be empty; `venue` is passed from the gallery's `location` (omitted when
+   absent). A person can be a plain name or a linked `{ name, url }` entry —
+   external links open in a new tab and announce it. */
 type CreditPerson = string | { name: string; url: string };
 type CreditLink = { name: string; url?: string };
 

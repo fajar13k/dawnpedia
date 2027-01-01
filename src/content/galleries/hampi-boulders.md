@@ -5,7 +5,6 @@ location: "Hampi, Karnataka"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Hampi, Karnataka"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-hampi-cover/1600/900"
 photos:

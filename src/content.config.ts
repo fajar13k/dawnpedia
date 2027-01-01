@@ -29,12 +29,12 @@ const galleries = defineCollection({
     date: z.coerce.date(),
     location: z.string().optional(),
     /* Gallery credits (top-level frontmatter keys).
-       photographer + category are required; assistants may be empty (solo
-       shoots); venue is optional when the owner prefers not to reveal it. */
+       photographer + category are required; assistants/talents may be empty
+       (solo shoots). The Credits Venue row reuses `location`. */
     photographer: creditPerson,
     assistants: z.array(creditPerson).default([]),
     talents: z.array(creditPerson).default([]),
-    venue: z.string().optional(),
+    /* `location` doubles as the Venue credit — no separate venue field. */
     category: z.enum(['Private', 'Event', 'Passion']),
     coverImage: z.url(),
     photos: z.array(

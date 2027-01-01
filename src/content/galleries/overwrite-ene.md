@@ -9,7 +9,6 @@ assistants:
 talents:
   - name: "Sora"
     url: "https://www.instagram.com/kaedehara.sora"
-venue: "Dukuh Atas, Jakarta, Indonesia"
 category: "Passion"
 coverImage: "https://media.fajar13k.dev/dawnpedia/galleries/overwrite-ene/cover.webp"
 photos:

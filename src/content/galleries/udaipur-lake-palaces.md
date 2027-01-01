@@ -5,7 +5,6 @@ location: "Udaipur, Rajasthan"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Udaipur, Rajasthan"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-udaipur-cover/1600/900"
 photos:

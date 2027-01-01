@@ -5,7 +5,6 @@ location: "Madikeri, Coorg"
 photographer: "fajar13k"
 assistants: []
 talents: []
-venue: "Madikeri, Coorg"
 category: "Passion"
 coverImage: "https://picsum.photos/seed/dawn-coorg-mist-estates-cover/1600/900"
 photos:
