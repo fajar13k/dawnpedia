@@ -4,7 +4,7 @@
    be empty; `venue` is passed from the gallery's `location` (omitted when
    absent). A person can be a plain name or a linked `{ name, url }` entry —
    external links open in a new tab and announce it. */
-type CreditPerson = string | { name: string; url: string };
+type CreditPerson = string | { name: string; url?: string };
 type CreditLink = { name: string; url?: string };
 
 interface Props {
@@ -24,7 +24,8 @@ const toCreditLink = (person: CreditPerson): CreditLink | null => {
   }
   const name = person.name.trim();
   if (!name) return null;
-  return { name, url: person.url.trim() };
+  const url = person.url?.trim();
+  return url ? { name, url } : { name };
 };
 
 const cleanAssistants = assistants.map(toCreditLink).filter((person): person is CreditLink => person !== null);

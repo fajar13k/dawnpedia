@@ -73,7 +73,7 @@ Implement the `galleries` collection with the Astro 7 Content Layer API (`define
 - `title`: `z.string()`
 - `date`: `z.coerce.date()`
 - `location`: `z.string().optional()`
-- `photographer`: `creditPerson` (required) — `z.union([z.string().min(1), z.object({ name: z.string().min(1), url: creditUrl })])` (e.g. `"fajar13k"` or `{ name, url }`)
+- `photographer`: `creditPerson` (required) — `z.union([z.string().min(1), z.object({ name: z.string().min(1), url: creditUrl.optional() })])` (e.g. `"fajar13k"` or `{ name }` / `{ name, url }`)
 - `assistants`: `z.array(creditPerson).default([])` — optional list; `[]` for solo shoots; plain names or `{ name, url }`
 - `talents`: `z.array(creditPerson).default([])` — optional list of cosplayers/models in the frames; `[]` when none; same plain-name / linked shape
 - `location` doubles as the Credits **Venue** row (there is no separate `venue` field; the row is omitted when `location` is absent)

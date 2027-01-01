@@ -19,7 +19,7 @@ const creditUrl = z
 
 const creditPerson = z.union([
   z.string().min(1),
-  z.object({ name: z.string().min(1), url: creditUrl }),
+  z.object({ name: z.string().min(1), url: creditUrl.optional() }),
 ]);
 
 const galleries = defineCollection({
